@@ -38,6 +38,7 @@
       title: 'Past',
       ru: 'Прошедшее',
       hint: 'В прошлом',
+      uses: ['V2 / -ed', 'did', 'was / were', 'had'],
       icon: 'history',
       tileCls: 'tile-amber',
       tagCls: 'tag-amber',
@@ -48,6 +49,7 @@
       title: 'Present',
       ru: 'Настоящее',
       hint: 'Сейчас / вообще',
+      uses: ['V / Vs', 'do / does', 'am / is / are', 'have / has'],
       icon: 'sun',
       tileCls: 'tile-emerald',
       tagCls: 'tag-green',
@@ -58,6 +60,7 @@
       title: 'Future',
       ru: 'Будущее',
       hint: 'В будущем',
+      uses: ['will + V', 'will be', 'will have'],
       icon: 'rocket',
       tileCls: 'tile-blue',
       tagCls: 'tag-blue',
@@ -71,6 +74,7 @@
       title: 'Simple',
       ru: 'Простое',
       hint: 'Факт, привычка, регулярность',
+      uses: ['V / Vs / V2', 'do / does / did', 'will'],
       icon: 'repeat',
       tileCls: 'tile-blue',
       tagCls: 'tag-blue',
@@ -81,16 +85,18 @@
       title: 'Continuous',
       ru: 'Длительное',
       hint: 'Процесс в конкретный момент',
+      uses: ['be + Ving', 'am / is / are', 'was / were'],
       icon: 'activity',
-      tileCls: 'tile-cyan',
-      tagCls: 'tag-cyan',
-      svgColor: 'var(--cyan)'
+      tileCls: 'tile-violet',
+      tagCls: 'tag-violet',
+      svgColor: 'var(--violet)'
     },
     perfect: {
       id: 'perfect',
       title: 'Perfect',
       ru: 'Совершённое',
       hint: 'Результат к моменту времени',
+      uses: ['have + V3 / -ed', 'have / has / had'],
       icon: 'checkCheck',
       tileCls: 'tile-emerald',
       tagCls: 'tag-green',
@@ -101,6 +107,7 @@
       title: 'Perfect Continuous',
       ru: 'Длит.-совершённое',
       hint: 'Сколько длится к моменту',
+      uses: ['have been + Ving', 'for / since'],
       icon: 'hourglass',
       tileCls: 'tile-amber',
       tagCls: 'tag-amber',
@@ -918,16 +925,22 @@
           data-col="${colId}"
           title="Зажмите и перетащите на ПК, чтобы поменять столбец местами"
         >
-          <div class="col-header-top">
-            <div class="col-header-title-wrap">
-              <span class="tile tile-sm ${col.tileCls}">${iconSvg(col.icon, 14, 1.9)}</span>
-              <span class="col-header-title">${col.title}</span>
+          <div>
+            <div class="col-header-top">
+              <div class="col-header-title-wrap">
+                <span class="tile tile-sm ${col.tileCls}">${iconSvg(col.icon, 14, 1.9)}</span>
+                <span class="col-header-title">${col.title}</span>
+              </div>
+              <span class="grip-pill desktop-only-flex">${iconSvg('gripH', 14, 2)}</span>
             </div>
-            <span class="grip-pill desktop-only-flex">${iconSvg('gripH', 14, 2)}</span>
+            <div class="col-header-meta">
+              <span class="col-header-ru">${col.ru}</span>
+              <span class="col-header-hint">${col.hint}</span>
+            </div>
           </div>
-          <div class="col-header-meta">
-            <span class="col-header-ru">${col.ru}</span>
-            <span class="col-header-hint">${col.hint}</span>
+          <div class="header-usage">
+            <span class="usage-label">Основное</span>
+            <div class="usage-chips">${col.uses.map(u => `<span class="usage-chip">${u}</span>`).join('')}</div>
           </div>
         </div>
       `;
@@ -961,6 +974,10 @@
             <button type="button" data-move-row="${rowId}" data-dir="1" class="btn btn-icon btn-sm mobile-move-row" title="Опустить ниже" aria-label="Опустить строку ${row.title} ниже">
               ${iconSvg('chevDown', 14, 2.1)}
             </button>
+          </div>
+          <div class="header-usage">
+            <span class="usage-label">Основное</span>
+            <div class="usage-chips">${row.uses.map(u => `<span class="usage-chip">${u}</span>`).join('')}</div>
           </div>
           <div class="mobile-aspect-nav" role="tablist" aria-label="Аспекты (${row.title})">
             ${state.colOrder.map((c, idx) => `<button type="button" role="tab" aria-selected="${idx === 0}" data-scroll-col="${c}" class="mobile-aspect-btn${idx === 0 ? ' is-active' : ''}">${MOBILE_COL_SHORT[c]}</button>`).join('')}
@@ -1295,7 +1312,7 @@
         return renderGrid();
       }
 
-      if (cell && !t('.card-be')) {
+      if (cell) {
         openDetailModal(cell.dataset.cellKey);
       }
     });
@@ -1550,33 +1567,24 @@
       }
     });
 
-    // Legend tip hide/show
-    const btnTip = document.getElementById('btn-tip');
-    const tipEl = document.getElementById('legend-tip');
-    const tipWrap = document.getElementById('legend-tip-wrap');
-    const setTipHidden = off => {
-      tipEl.hidden = off;
-      tipWrap.classList.toggle('is-collapsed', off);
-      btnTip.textContent = off ? 'Подсказка' : 'Скрыть';
-      btnTip.setAttribute('aria-expanded', String(!off));
-      try { localStorage.setItem('tenses_peitho_hide_tip', off ? '1' : ''); } catch (_) {}
-    };
-    let savedTipOff = false;
-    try { savedTipOff = localStorage.getItem('tenses_peitho_hide_tip') === '1'; } catch (_) {}
-    setTipHidden(savedTipOff);
-    btnTip.addEventListener('click', () => setTipHidden(!tipEl.hidden));
-
-    // Silky Accordions
+    // Silky Accordions — on desktop (>820px) clicking either rule opens/closes both columns together
     document.querySelectorAll('[data-accordion] .acc-trigger').forEach(trig => {
       trig.addEventListener('click', () => {
+        const acc = trig.closest('[data-accordion]');
         const item = trig.closest('.acc-item');
         const willOpen = !item.classList.contains('open');
-        item.classList.toggle('open', willOpen);
-        trig.setAttribute('aria-expanded', String(willOpen));
+        const targets = window.matchMedia('(min-width: 821px)').matches && acc
+          ? Array.from(acc.querySelectorAll('.acc-item'))
+          : [item];
+        targets.forEach(el => {
+          el.classList.toggle('open', willOpen);
+          const btn = el.querySelector('.acc-trigger');
+          if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+        });
       });
     });
 
-    // Global & per-card "to be" toggle
+    // Global "to be" toggle (in top toolbar only)
     function beBtnLabel(off) {
       return `${iconSvg(off ? 'eye' : 'eyeOff', 13.5, 1.9)}<span>${off ? 'Показать' : 'Скрыть'} to be</span>`;
     }
@@ -1615,7 +1623,7 @@
       }
     });
 
-    // Reset button (also resets legend filter, tip, and to-be toggles)
+    // Reset button (also resets legend filter and global to-be toggle)
     const resetAll = () => {
       state.rowOrder = [...DEFAULT_ROW_ORDER];
       state.colOrder = [...DEFAULT_COL_ORDER];
@@ -1632,8 +1640,6 @@
         legendTipText.textContent = 'Нажмите на любой цвет, чтобы подсветить эту часть во всей таблице.';
       }
       setGlobalBe(false);
-      setTipHidden(false);
-      resetPerCardBe?.();
       syncToolbarUI(false);
       saveSettings();
       renderGrid();
@@ -1641,41 +1647,6 @@
     };
     document.getElementById('btn-reset-order').addEventListener('click', resetAll);
     document.getElementById('island-reset-btn')?.addEventListener('click', resetAll);
-
-    // Per-card "to be" buttons (attached after initial buildGrid)
-    let resetPerCardBe = null;
-    window.__initCardBeToggles = function () {
-      const KEY = 'tenses_peitho_hidden_be_cards';
-      let hiddenCards = [];
-      try { hiddenCards = JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) {}
-      const saveCards = () => { try { localStorage.setItem(KEY, JSON.stringify(hiddenCards)); } catch (_) {} };
-      const paintCard = card => {
-        const off = hiddenCards.includes(card.dataset.cellKey);
-        card.classList.toggle('no-be-card', off);
-        const btn = card.querySelector('.card-be');
-        if (btn) btn.innerHTML = beBtnLabel(off);
-      };
-      const cards = Array.from(document.querySelectorAll('.tense-cell')).filter(c => c.querySelector('.tobe'));
-      cards.forEach(card => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-xs card-be';
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          const k = card.dataset.cellKey;
-          hiddenCards = hiddenCards.includes(k) ? hiddenCards.filter(x => x !== k) : [...hiddenCards, k];
-          paintCard(card);
-          saveCards();
-        });
-        card.querySelector('.cell-main').append(btn);
-        paintCard(card);
-      });
-      resetPerCardBe = () => {
-        hiddenCards = [];
-        cards.forEach(paintCard);
-        saveCards();
-      };
-    };
   }
 
   /* ==========================================================================
@@ -1687,6 +1658,5 @@
   initGridEvents();
   initHorizontalMousePan();
   renderGrid();
-  window.__initCardBeToggles?.();
   syncToolbarUI(true);
 })();
