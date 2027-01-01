@@ -342,34 +342,6 @@ svg { display: block; flex: none; }
   white-space: nowrap;
 }
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: var(--island-link);
-  font-size: 12.5px;
-  font-weight: 550;
-  padding: 6px 11px;
-  border-radius: 10px;
-  white-space: nowrap;
-  transition: background-color 180ms var(--ease-spring), color 180ms var(--ease-spring);
-}
-
-.nav-links a:hover {
-  color: var(--text-primary);
-  background: var(--island-pill);
-}
-
-.nav-links a.active {
-  color: var(--island-active-fg);
-  background: var(--island-active-pill);
-}
-
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -460,10 +432,6 @@ svg { display: block; flex: none; }
 .float-top-btn:hover { background: var(--bg-surface-hover); }
 .float-top-btn:active { transform: translate3d(0, 0, 0) scale(0.96); }
 .float-top-btn:focus-visible { outline: none; box-shadow: var(--shadow-island-scrolled), var(--focus-ring); }
-
-@media (max-width: 860px) {
-  .nav-links { display: none; }
-}
 
 @media (max-width: 560px) {
   .island-wrap { top: 8px; padding: 0 10px; }
@@ -706,11 +674,49 @@ svg { display: block; flex: none; }
   border-radius: 50%;
   flex: none;
 }
-.seg-dot.amber { background: var(--warning); }
-.seg-dot.green { background: var(--success); }
-.seg-dot.blue  { background: var(--accent); }
-.seg-dot.red   { background: var(--danger); }
-.seg-dot.cyan  { background: var(--cyan); }
+.seg-dot.amber  { background: var(--warning); }
+.seg-dot.green  { background: var(--success); }
+.seg-dot.blue   { background: var(--accent); }
+.seg-dot.violet { background: var(--violet); }
+.seg-dot.red    { background: var(--danger); }
+.seg-dot.cyan   { background: var(--cyan); }
+
+.seg-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.seg-ico.blue   { color: var(--accent-text); }
+.seg-ico.violet { color: var(--violet-text); }
+.seg-ico.green  { color: var(--success-text); }
+.seg-ico.amber  { color: var(--warning-text); }
+
+.seg-sign {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.seg-sign.pos { background: var(--success-soft); color: var(--success-text); }
+.seg-sign.neg { background: var(--danger-soft);  color: var(--danger-text); }
+.seg-sign.que { background: var(--accent-soft);  color: var(--accent-text); }
+
+.seg-signs-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 750;
+}
+.seg-signs-all .pos { color: var(--success-text); }
+.seg-signs-all .neg { color: var(--danger-text); }
+.seg-signs-all .que { color: var(--accent-text); }
 
 /* ==========================================================================
    MAIN PAGE CONTAINER & CONTROL DECK CARD
@@ -804,13 +810,6 @@ svg { display: block; flex: none; }
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-
-#hidden-sections-bar {
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* ==========================================================================
@@ -1108,8 +1107,8 @@ u.s3 {
 
 @media (min-width: 1180px) {
   .tenses-grid {
-    grid-template-columns: 162px repeat(var(--n, 4), minmax(236px, 1fr));
-    min-width: calc(162px + var(--n, 4) * 244px);
+    grid-template-columns: 184px repeat(var(--n, 4), minmax(230px, 1fr));
+    min-width: calc(184px + var(--n, 4) * 238px);
   }
   .drag-header {
     touch-action: none;
@@ -1255,14 +1254,17 @@ u.s3 {
 
 .usage-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
 }
 
 .usage-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2.5px 7px;
   border-radius: 6px;
   background: var(--bg-subtle);
   color: var(--text-primary);
@@ -1270,6 +1272,13 @@ u.s3 {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.35;
+}
+
+.usage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
 }
 
 .grip-pill {
@@ -1672,6 +1681,12 @@ body.no-be .tobe {
     align-items: center;
     flex-wrap: wrap;
     gap: 5px 6px;
+  }
+
+  .row-header .usage-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
   .row-header .usage-label {

@@ -40,18 +40,7 @@
           <span class="brand-ver">12 Tenses</span>
         </a>
 
-        <nav class="nav-links" id="desktop-nav" aria-label="Разделы страницы">
-          <a href="#top" class="active">Фильтры</a>
-          <a href="#grammar-rules">Правила</a>
-          <a href="#matrix-section">Таблица</a>
-        </nav>
-
         <div class="topbar-actions">
-          <button class="island-ctrl-btn" id="island-toggle-panel" type="button" aria-pressed="true" title="Показать или скрыть панель фильтров">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7.5h9M17 7.5h3M4 16.5h4M12 16.5h8M15 5v5M10 14v5" /></svg>
-            <span class="island-ctrl-lbl">Фильтры</span>
-          </button>
-
           <button class="island-ctrl-btn" id="island-reset-btn" type="button" title="Сбросить порядок и фильтры">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4.5v3.5H7" /></svg>
             <span class="island-ctrl-lbl">Сброс</span>
@@ -68,14 +57,6 @@
 
   <!-- Main Workspace Container -->
   <div class="page" id="top">
-
-    <!-- Restore Panel Bar (only shown when #site-header is hidden) -->
-    <div id="hidden-sections-bar" hidden>
-      <button type="button" id="btn-show-header" class="btn btn-sm">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2.2 12S5.5 5.5 12 5.5 21.8 12 21.8 12 18.5 18.5 12 18.5 2.2 12 2.2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-        <span>Показать панель фильтров</span>
-      </button>
-    </div>
 
     <!-- Header & Control Deck -->
     <section id="site-header" class="card" aria-label="Заголовок и фильтры таблицы">
@@ -103,9 +84,6 @@
             <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4.5v3.5H7" /></svg>
             <span>Сброс</span>
           </button>
-          <button type="button" id="btn-hide-header" class="btn btn-icon btn-sm btn-ghost" title="Скрыть панель фильтров" aria-label="Скрыть панель фильтров">
-            <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10.6 5.7A9.8 9.8 0 0 1 12 5.5c6.5 0 9.8 6.5 9.8 6.5a13.4 13.4 0 0 1-2.1 3" /><path d="M6.4 6.5C3.8 8.3 2.2 12 2.2 12s3.3 6.5 9.8 6.5c1.9 0 3.6-.5 5-1.3" /><path d="M3 3l18 18" /></svg>
-          </button>
         </div>
       </div>
 
@@ -124,21 +102,48 @@
           <!-- Aspect Filter Segmented Control -->
           <div class="seg-scroll">
             <div class="seg" role="group" aria-label="Фильтр по аспектам">
-              <button type="button" data-col-filter="all" class="col-filter-btn active" aria-pressed="true">Все аспекты</button>
-              <button type="button" data-col-filter="simple" class="col-filter-btn" aria-pressed="false">Simple</button>
-              <button type="button" data-col-filter="continuous" class="col-filter-btn" aria-pressed="false">Continuous</button>
-              <button type="button" data-col-filter="perfect" class="col-filter-btn" aria-pressed="false">Perfect</button>
-              <button type="button" data-col-filter="perfect_continuous" class="col-filter-btn" aria-pressed="false">Perfect Cont.</button>
+              <button type="button" data-col-filter="all" class="col-filter-btn active" aria-pressed="true">
+                <span class="seg-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></svg></span>
+                <span>Все аспекты</span>
+              </button>
+              <button type="button" data-col-filter="simple" class="col-filter-btn" aria-pressed="false">
+                <span class="seg-ico blue" aria-hidden="true"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l3 3-3 3" /><path d="M4 11V9a3 3 0 0 1 3-3h13" /><path d="M7 21l-3-3 3-3" /><path d="M20 13v2a3 3 0 0 1-3 3H4" /></svg></span>
+                <span>Simple</span>
+              </button>
+              <button type="button" data-col-filter="continuous" class="col-filter-btn" aria-pressed="false">
+                <span class="seg-ico violet" aria-hidden="true"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21" /></svg></span>
+                <span>Continuous</span>
+              </button>
+              <button type="button" data-col-filter="perfect" class="col-filter-btn" aria-pressed="false">
+                <span class="seg-ico green" aria-hidden="true"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5l4 4L16 8" /><path d="M9.5 12.5l4 4L22 8" /></svg></span>
+                <span>Perfect</span>
+              </button>
+              <button type="button" data-col-filter="perfect_continuous" class="col-filter-btn" aria-pressed="false">
+                <span class="seg-ico amber" aria-hidden="true"><svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11M6.5 20h11" /><path d="M8 4v3.5c0 1.6 1.2 2.8 4 4.5 2.8-1.7 4-2.9 4-4.5V4" /><path d="M8 20v-3.5c0-1.6 1.2-2.8 4-4.5 2.8 1.7 4 2.9 4 4.5V20" /></svg></span>
+                <span>Perfect Cont.</span>
+              </button>
             </div>
           </div>
 
           <!-- Sentence Form Filter Segmented Control -->
           <div class="seg-scroll">
             <div class="seg" role="group" aria-label="Фильтр форм">
-              <button type="button" data-form-filter="all" class="form-filter-btn active" aria-pressed="true">Все (+ − ?)</button>
-              <button type="button" data-form-filter="pos" class="form-filter-btn" aria-pressed="false">+ Утв.</button>
-              <button type="button" data-form-filter="neg" class="form-filter-btn" aria-pressed="false">− Отр.</button>
-              <button type="button" data-form-filter="que" class="form-filter-btn" aria-pressed="false">? Вопр.</button>
+              <button type="button" data-form-filter="all" class="form-filter-btn active" aria-pressed="true">
+                <span>Все</span>
+                <span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span>
+              </button>
+              <button type="button" data-form-filter="pos" class="form-filter-btn" aria-pressed="false">
+                <span class="seg-sign pos" aria-hidden="true">+</span>
+                <span>Утв.</span>
+              </button>
+              <button type="button" data-form-filter="neg" class="form-filter-btn" aria-pressed="false">
+                <span class="seg-sign neg" aria-hidden="true">−</span>
+                <span>Отр.</span>
+              </button>
+              <button type="button" data-form-filter="que" class="form-filter-btn" aria-pressed="false">
+                <span class="seg-sign que" aria-hidden="true">?</span>
+                <span>Вопр.</span>
+              </button>
             </div>
           </div>
         </div>
@@ -163,11 +168,11 @@
     <nav id="legend" aria-label="Цвета и формы глаголов">
       <div class="keys">
         <button type="button" class="k k-aux" data-k="aux" data-tip="Вспомогательный глагол: задаёт время, строит вопрос и отрицание. Сам обычно не переводится." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2 5.5L19.5 12 14 14l-2 6-2-6-5.5-2L10 9.5z" /></svg></span>
+          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.3 1.3" /><path d="M14 10.5a4 4 0 0 0-5.7 0L6 12.8a4 4 0 0 0 5.7 5.7l1.3-1.3" /></svg></span>
           <b>be, do, have, will</b><span>помощник</span>
         </button>
         <button type="button" class="k k-neg" data-k="neg" data-tip="Ставится после первого помощника: will not have been." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12h7" /></svg></span>
+          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M6.2 6.2l11.6 11.6" /></svg></span>
           <b>not</b><span>отрицание</span>
         </button>
         <button type="button" class="k k-base" data-k="base" data-tip="V — начальная форма (live, be). Vs — форма для he/she/it в Present Simple (lives). Формы to be (am, is, are, was, were) здесь тоже основной глагол." aria-pressed="false">
@@ -175,11 +180,11 @@
           <b>V / Vs</b><span>основной глагол</span>
         </button>
         <button type="button" class="k k-ing" data-k="ing" data-tip="Окончание -ing показывает длительность: live → living, fly → flying. Все Continuous." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2.5-6 4 12 2.5-6H21" /></svg></span>
+          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg></span>
           <b>Ving</b><span>процесс</span>
         </button>
         <button type="button" class="k k-ed" data-k="ed" data-tip="V2 нужна в Past Simple, V3 (причастие прошедшего времени) во всех Perfect. Правильные глаголы получают -ed. Неправильные меняются целиком: find → found → found, fly → flew → flown." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4.5v3.5H7" /><path d="M12 7.5V12l3 2" /></svg></span>
+          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6.5L5.5 12 11 17.5" /><path d="M18 6.5L12.5 12 18 17.5" /></svg></span>
           <b>V2 / V3</b><span>прошедшие формы</span>
         </button>
       </div>

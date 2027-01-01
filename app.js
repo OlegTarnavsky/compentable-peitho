@@ -7,7 +7,7 @@
   const ICONS = {
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4.5v3.5H7"/><path d="M12 7.5V12l3 2"/>',
-    rocket: '<path d="M14.5 4.5c2.8-.6 5 .1 5 5 0 2.6-2.1 5.3-5.2 7.3l-4.6-4.6c2-3.1 4.7-5.2 4.8-7.7z"/><path d="M9.7 12.2L6 13.5l1.5 3 3-1.2"/><path d="M6.5 17.5c-1.5 1-2 2.8-2 2.8s1.8-.5 2.8-2"/>',
+    future: '<path d="M3.5 11.5L20.5 4.5l-5.5 15-3.2-5.8L3.5 11.5z"/><path d="M20.5 4.5l-8.7 9.2"/>',
     repeat: '<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
     activity: '<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
     checkCheck: '<path d="M3.5 12.5l4 4L16 8"/><path d="M9.5 12.5l4 4L22 8"/>',
@@ -38,7 +38,6 @@
       title: 'Past',
       ru: 'Прошедшее',
       hint: 'В прошлом',
-      uses: ['V2 / -ed', 'did', 'was / were', 'had'],
       icon: 'history',
       tileCls: 'tile-amber',
       tagCls: 'tag-amber',
@@ -49,7 +48,6 @@
       title: 'Present',
       ru: 'Настоящее',
       hint: 'Сейчас / вообще',
-      uses: ['V / Vs', 'do / does', 'am / is / are', 'have / has'],
       icon: 'sun',
       tileCls: 'tile-emerald',
       tagCls: 'tag-green',
@@ -60,8 +58,7 @@
       title: 'Future',
       ru: 'Будущее',
       hint: 'В будущем',
-      uses: ['will + V', 'will be', 'will have'],
-      icon: 'rocket',
+      icon: 'future',
       tileCls: 'tile-blue',
       tagCls: 'tag-blue',
       dotColor: 'var(--accent)'
@@ -74,7 +71,6 @@
       title: 'Simple',
       ru: 'Простое',
       hint: 'Факт, привычка, регулярность',
-      uses: ['V / Vs / V2', 'do / does / did', 'will'],
       icon: 'repeat',
       tileCls: 'tile-blue',
       tagCls: 'tag-blue',
@@ -85,7 +81,6 @@
       title: 'Continuous',
       ru: 'Длительное',
       hint: 'Процесс в конкретный момент',
-      uses: ['be + Ving', 'am / is / are', 'was / were'],
       icon: 'activity',
       tileCls: 'tile-violet',
       tagCls: 'tag-violet',
@@ -96,7 +91,6 @@
       title: 'Perfect',
       ru: 'Совершённое',
       hint: 'Результат к моменту времени',
-      uses: ['have + V3 / -ed', 'have / has / had'],
       icon: 'checkCheck',
       tileCls: 'tile-emerald',
       tagCls: 'tag-green',
@@ -107,12 +101,26 @@
       title: 'Perfect Continuous',
       ru: 'Длит.-совершённое',
       hint: 'Сколько длится к моменту',
-      uses: ['have been + Ving', 'for / since'],
       icon: 'hourglass',
       tileCls: 'tile-amber',
       tagCls: 'tag-amber',
       svgColor: 'var(--warning)'
     }
+  };
+
+  const CELL_USAGE = {
+    'past:simple': 'V2 / did',
+    'present:simple': 'V / Vs · do / does',
+    'future:simple': 'will + V',
+    'past:continuous': 'was / were + Ving',
+    'present:continuous': 'am / is / are + Ving',
+    'future:continuous': 'will be + Ving',
+    'past:perfect': 'had + V3',
+    'present:perfect': 'have / has + V3',
+    'future:perfect': 'will have + V3',
+    'past:perfect_continuous': 'had been + Ving',
+    'present:perfect_continuous': 'have / has been + Ving',
+    'future:perfect_continuous': 'will have been + Ving'
   };
 
   const CELLS = {
@@ -628,8 +636,7 @@
     timeFilter: 'all',
     formFilter: 'all',
     showExamples: true,
-    showMarkers: true,
-    hideHeader: false
+    showMarkers: true
   };
 
   function loadSavedSettings() {
@@ -656,7 +663,6 @@
       if (['all', 'pos', 'neg', 'que'].includes(parsed.formFilter)) state.formFilter = parsed.formFilter;
       if (typeof parsed.showExamples === 'boolean') state.showExamples = parsed.showExamples;
       if (typeof parsed.showMarkers === 'boolean') state.showMarkers = parsed.showMarkers;
-      if (typeof parsed.hideHeader === 'boolean') state.hideHeader = parsed.hideHeader;
     } catch (_) {}
   }
 
@@ -771,16 +777,6 @@
       btnMk.setAttribute('aria-pressed', String(state.showMarkers));
     }
 
-    const headerEl = document.getElementById('site-header');
-    const barEl = document.getElementById('hidden-sections-bar');
-    const islandPanelBtn = document.getElementById('island-toggle-panel');
-
-    if (headerEl) headerEl.hidden = state.hideHeader;
-    if (barEl) barEl.hidden = !state.hideHeader;
-    if (islandPanelBtn) {
-      islandPanelBtn.setAttribute('aria-pressed', String(!state.hideHeader));
-    }
-
     requestAnimationFrame(() => repositionAllSegs(instantSeg));
   }
 
@@ -887,6 +883,20 @@
       if (btns.some((b, i) => nav.children[i] !== b)) nav.append(...btns);
     });
 
+    grid.querySelectorAll('.col-header .usage-chips').forEach(wrap => {
+      const chips = state.rowOrder
+        .map(r => wrap.querySelector(`.usage-chip[data-usage-row="${r}"]`))
+        .filter(Boolean);
+      if (chips.some((el, i) => wrap.children[i] !== el)) wrap.append(...chips);
+    });
+
+    grid.querySelectorAll('.row-header .usage-chips').forEach(wrap => {
+      const chips = state.colOrder
+        .map(c => wrap.querySelector(`.usage-chip[data-usage-col="${c}"]`))
+        .filter(Boolean);
+      if (chips.some((el, i) => wrap.children[i] !== el)) wrap.append(...chips);
+    });
+
     grid.style.setProperty('--n', state.colFilter === 'all' ? 4 : 1);
     grid.classList.toggle('single-col', state.colFilter !== 'all');
     grid.dataset.form = state.formFilter;
@@ -940,7 +950,7 @@
           </div>
           <div class="header-usage">
             <span class="usage-label">Основное</span>
-            <div class="usage-chips">${col.uses.map(u => `<span class="usage-chip">${u}</span>`).join('')}</div>
+            <div class="usage-chips">${state.rowOrder.map(rId => `<span class="usage-chip" data-usage-row="${rId}" title="${ROWS[rId].title} ${col.title}"><span class="usage-dot" style="background:${ROWS[rId].dotColor}" aria-hidden="true"></span><span>${CELL_USAGE[`${rId}:${colId}`]}</span></span>`).join('')}</div>
           </div>
         </div>
       `;
@@ -977,7 +987,7 @@
           </div>
           <div class="header-usage">
             <span class="usage-label">Основное</span>
-            <div class="usage-chips">${row.uses.map(u => `<span class="usage-chip">${u}</span>`).join('')}</div>
+            <div class="usage-chips">${state.colOrder.map(cId => `<span class="usage-chip" data-usage-col="${cId}" title="${row.title} ${COLS[cId].title}"><span class="usage-dot" style="background:${COLS[cId].svgColor}" aria-hidden="true"></span><span>${CELL_USAGE[`${rowId}:${cId}`]}</span></span>`).join('')}</div>
           </div>
           <div class="mobile-aspect-nav" role="tablist" aria-label="Аспекты (${row.title})">
             ${state.colOrder.map((c, idx) => `<button type="button" role="tab" aria-selected="${idx === 0}" data-scroll-col="${c}" class="mobile-aspect-btn${idx === 0 ? ' is-active' : ''}">${MOBILE_COL_SHORT[c]}</button>`).join('')}
@@ -1430,7 +1440,6 @@
     const themeBtn = document.getElementById('theme-toggle-btn');
     const islandBar = document.getElementById('island-bar');
     const scrollTopBtn = document.getElementById('scroll-top-btn');
-    const navLinks = Array.from(document.querySelectorAll('#desktop-nav a'));
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let savedTheme = 'dark';
@@ -1468,10 +1477,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    const sectionTargets = ['top', 'grammar-rules', 'matrix-section']
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
-
     let tick = false;
     function onScroll() {
       if (tick) return;
@@ -1481,12 +1486,6 @@
         const y = window.scrollY;
         islandBar?.classList.toggle('scrolled', y > 16);
         scrollTopBtn?.classList.toggle('visible', y > 240);
-
-        let activeId = 'top';
-        for (const sec of sectionTargets) {
-          if (sec.offsetTop <= y + 140) activeId = sec.id;
-        }
-        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
       });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -1541,15 +1540,6 @@
       const ok = saveSettings();
       showToast(ok ? 'Настройки и порядок таблицы сохранены' : 'Не удалось сохранить настройки', ok ? 'green' : 'amber');
     });
-
-    const toggleHeader = val => {
-      state.hideHeader = typeof val === 'boolean' ? val : !state.hideHeader;
-      syncToolbarUI(true);
-      saveSettings();
-    };
-    document.getElementById('btn-hide-header')?.addEventListener('click', () => toggleHeader(true));
-    document.getElementById('btn-show-header')?.addEventListener('click', () => toggleHeader(false));
-    document.getElementById('island-toggle-panel')?.addEventListener('click', () => toggleHeader());
 
     // Legend interactive grammar isolation
     const legend = document.getElementById('legend');
@@ -1632,7 +1622,6 @@
       state.formFilter = 'all';
       state.showExamples = true;
       state.showMarkers = true;
-      state.hideHeader = false;
       const grid = document.getElementById('tenses-grid');
       delete grid.dataset.hl;
       document.querySelectorAll('.k').forEach(k => k.setAttribute('aria-pressed', 'false'));
