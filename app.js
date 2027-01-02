@@ -20,6 +20,8 @@
     volume: '<path d="M11 5L6.5 9H3.5v6h3L11 19V5z"/><path d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/>',
     eye: '<path d="M2.2 12S5.5 5.5 12 5.5 21.8 12 21.8 12 18.5 18.5 12 18.5 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeOff: '<path d="M10.6 5.7A9.8 9.8 0 0 1 12 5.5c6.5 0 9.8 6.5 9.8 6.5a13.4 13.4 0 0 1-2.1 3"/><path d="M6.4 6.5C3.8 8.3 2.2 12 2.2 12s3.3 6.5 9.8 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    sparkle: '<path d="M12 4l2.1 5.9L20 12l-5.9 2.1L12 20l-2.1-5.9L4 12l5.9-2.1z"/>',
+    sparkleOff: '<path d="M12 4l1.8 5.1M20 12l-4.2 1.5M12 20l-2.1-5.9L4 12l4.4-1.6"/><path d="M3 3l18 18"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     swap: '<path d="M7 16V4m0 0L3.5 7.5M7 4l3.5 3.5"/><path d="M17 8v12m0 0l3.5-3.5M17 20l-3.5-3.5"/>'
@@ -863,8 +865,7 @@
     if (btnEx) {
       btnEx.classList.toggle('is-off', !state.showExamples);
       btnEx.setAttribute('aria-pressed', String(state.showExamples));
-      const span = btnEx.querySelector('span');
-      if (span) span.textContent = state.showExamples ? 'Примеры' : 'Без примеров';
+      btnEx.innerHTML = `${iconSvg(state.showExamples ? 'eye' : 'eyeOff', 13.5, 1.9)}<span>${state.showExamples ? 'Примеры' : 'Без примеров'}</span>`;
     }
 
     syncBeButtonUI();
@@ -873,6 +874,8 @@
     if (btnMk) {
       btnMk.classList.toggle('is-off', !state.showMarkers);
       btnMk.setAttribute('aria-pressed', String(state.showMarkers));
+      btnMk.innerHTML = `${iconSvg(state.showMarkers ? 'sparkle' : 'sparkleOff', 13.5, 1.9)}<span>${state.showMarkers ? 'Маркеры' : 'Без маркеров'}</span>`;
+      btnMk.title = state.showMarkers ? 'Скрыть слова-маркеры' : 'Показать слова-маркеры';
     }
   }
 
@@ -1589,16 +1592,35 @@
 
     // Keep --island-h synced with floating header height across all viewports
     const islandWrap = document.getElementById('island-wrap');
+    const filtersWrap = document.getElementById('header-filters-wrap');
+    const filtersBar = document.getElementById('header-filters');
+    const scrollRightBtn = document.getElementById('hdr-scroll-right');
+
+    const syncFilterScrollCue = () => {
+      if (!filtersWrap || !filtersBar) return;
+      const maxScroll = filtersBar.scrollWidth - filtersBar.clientWidth;
+      filtersWrap.classList.toggle('can-scroll-left', maxScroll > 4 && filtersBar.scrollLeft > 4);
+      filtersWrap.classList.toggle('can-scroll-right', maxScroll > 4 && filtersBar.scrollLeft < maxScroll - 4);
+    };
+
     const syncIslandHeight = () => {
       if (!islandWrap) return;
       const rect = islandWrap.getBoundingClientRect();
       const total = Math.ceil(rect.bottom);
       document.documentElement.style.setProperty('--island-h', `${total}px`);
+      syncFilterScrollCue();
     };
     syncIslandHeight();
     if (islandWrap && 'ResizeObserver' in window) {
       new ResizeObserver(syncIslandHeight).observe(islandWrap);
     }
+    if (filtersBar && 'ResizeObserver' in window) {
+      new ResizeObserver(syncFilterScrollCue).observe(filtersBar);
+    }
+    filtersBar?.addEventListener('scroll', syncFilterScrollCue, { passive: true });
+    scrollRightBtn?.addEventListener('click', () => {
+      filtersBar?.scrollBy({ left: 150, behavior: 'smooth' });
+    });
     window.addEventListener('resize', syncIslandHeight, { passive: true });
   }
 
