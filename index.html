@@ -23,7 +23,8 @@
   <!-- Fixed Floating Island Header with Embedded Filters -->
   <div class="island-wrap" id="island-wrap">
     <header class="island-bar" id="island-bar">
-      <div class="island-row">
+      <!-- Top Row: Logo + Settings / Actions -->
+      <div class="island-top-row">
         <a class="brand" href="#top" data-comment-label="Логотип Compentable">
           <span class="tile tile-sm tile-aodis" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -39,45 +40,6 @@
           <span>Compentable</span>
         </a>
 
-        <!-- Compact Dropdown Filters & Toggles inside Header -->
-        <div class="header-filters-wrap" id="header-filters-wrap">
-          <div class="header-filters" id="header-filters" role="toolbar" aria-label="Фильтры таблицы">
-            <button type="button" class="hdr-pill" id="dd-btn-time" data-dropdown="time" data-comment-label="Фильтр: Времена" aria-haspopup="menu" aria-expanded="false">
-              <span class="hdr-pill-content" id="dd-label-time">Время</span>
-              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-            </button>
-
-            <button type="button" class="hdr-pill" id="dd-btn-col" data-dropdown="col" data-comment-label="Фильтр: Аспекты" aria-haspopup="menu" aria-expanded="false">
-              <span class="hdr-pill-content" id="dd-label-col">Аспект</span>
-              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-            </button>
-
-            <button type="button" class="hdr-pill" id="dd-btn-form" data-dropdown="form" data-comment-label="Фильтр: Формы (+ − ?)" aria-haspopup="menu" aria-expanded="false">
-              <span class="hdr-pill-content" id="dd-label-form">Формы</span>
-              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-            </button>
-
-            <span class="hdr-sep" aria-hidden="true"></span>
-
-            <button type="button" id="btn-toggle-examples" class="hdr-pill" data-comment-label="Кнопка: Примеры" aria-pressed="true" title="Скрыть или показать примеры для самопроверки">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2.2 12S5.5 5.5 12 5.5 21.8 12 21.8 12 18.5 18.5 12 18.5 2.2 12 2.2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-              <span>Примеры</span>
-            </button>
-
-            <button type="button" id="btn-toggle-be" class="hdr-pill" data-comment-label="Кнопка: Скрыть / показать to be" aria-pressed="true" title="Скрыть или показать примеры с to be">
-              <span>to be</span>
-            </button>
-
-            <button type="button" id="btn-toggle-markers" class="hdr-pill" data-comment-label="Кнопка: Маркеры" aria-pressed="true" title="Показать или скрыть слова-маркеры">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.1 5.9L20 12l-5.9 2.1L12 20l-2.1-5.9L4 12l5.9-2.1z" /></svg>
-              <span>Маркеры</span>
-            </button>
-          </div>
-          <button type="button" class="hdr-scroll-hint comment-ui-btn" id="hdr-scroll-right" aria-label="Прокрутить к остальным фильтрам" title="Показать остальные фильтры">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-          </button>
-        </div>
-
         <div class="topbar-actions">
           <button class="island-ctrl-btn comment-ui-btn" id="btn-comment-mode" type="button" aria-pressed="false" title="Режим правок: кликайте по элементам и диктуйте комментарии (Alt+C)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
@@ -89,7 +51,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
           </button>
 
-          <button class="island-ctrl-btn is-icon-only" id="btn-save-settings" type="button" data-comment-label="Кнопка: Сохранить настройки" title="Сохранить порядок и фильтры" aria-label="Сохранить порядок и фильтры">
+          <button class="island-ctrl-btn is-icon-only" id="btn-save-settings" type="button" data-comment-label="Кнопка: Сохранить настройки" title="Настройки сохраняются автоматически · Нажмите для ручного сохранения" aria-label="Сохранить порядок и фильтры">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" /><path d="M8 4v5h7V4" /><path d="M8 20v-6h8v6" /></svg>
           </button>
 
@@ -103,6 +65,66 @@
           </button>
         </div>
       </div>
+
+      <!-- Bottom Row: All Filters & Toggles (scrollable with left/right arrows & drag) -->
+      <div class="island-filters-row">
+        <div class="header-filters-wrap" id="header-filters-wrap">
+          <div class="hdr-scroll-fade hdr-scroll-fade-left">
+            <button type="button" class="hdr-scroll-hint comment-ui-btn" id="hdr-scroll-left" aria-label="Прокрутить фильтры влево" title="Прокрутить влево">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+          </div>
+
+          <div class="header-filters" id="header-filters" role="toolbar" aria-label="Фильтры таблицы">
+            <button type="button" class="hdr-pill" id="dd-btn-time" data-dropdown="time" data-comment-label="Фильтр: Времена" aria-haspopup="menu" aria-expanded="false">
+              <span class="hdr-pill-content" id="dd-label-time"><span class="hdr-pill-lbl">Время</span></span>
+              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+
+            <button type="button" class="hdr-pill" id="dd-btn-col" data-dropdown="col" data-comment-label="Фильтр: Аспекты" aria-haspopup="menu" aria-expanded="false">
+              <span class="hdr-pill-content" id="dd-label-col"><span class="hdr-pill-lbl">Аспект</span></span>
+              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+
+            <button type="button" class="hdr-pill" id="dd-btn-form" data-dropdown="form" data-comment-label="Фильтр: Формы (+ − ?)" aria-haspopup="menu" aria-expanded="false">
+              <span class="hdr-pill-content" id="dd-label-form"><span class="hdr-pill-lbl">Формы</span></span>
+              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+
+            <button type="button" class="hdr-pill" id="dd-btn-hl" data-dropdown="hl" data-comment-label="Фильтр: Цвета и окончания" aria-haspopup="menu" aria-expanded="false">
+              <span class="hdr-pill-content" id="dd-label-hl"><span class="hdr-pill-lbl">Окончания</span></span>
+              <svg class="hdr-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+
+            <span class="hdr-sep" aria-hidden="true"></span>
+
+            <button type="button" id="btn-toggle-examples" class="hdr-pill" data-comment-label="Кнопка: Примеры" aria-pressed="true" title="Скрыть или показать примеры для самопроверки">
+              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2.2 12S5.5 5.5 12 5.5 21.8 12 21.8 12 18.5 18.5 12 18.5 2.2 12 2.2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              <span class="hdr-pill-lbl">Примеры</span>
+            </button>
+
+            <button type="button" id="btn-toggle-be" class="hdr-pill" data-comment-label="Кнопка: Скрыть / показать to be" aria-pressed="true" title="Скрыть или показать примеры с to be">
+              <span class="hdr-pill-lbl">to be</span>
+            </button>
+
+            <button type="button" id="btn-toggle-markers" class="hdr-pill" data-comment-label="Кнопка: Маркеры" aria-pressed="true" title="Показать или скрыть слова-маркеры">
+              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.1 5.9L20 12l-5.9 2.1L12 20l-2.1-5.9L4 12l5.9-2.1z" /></svg>
+              <span class="hdr-pill-lbl">Маркеры</span>
+            </button>
+
+            <button type="button" id="btn-toggle-usage" class="hdr-pill" data-comment-label="Кнопка: Основное в шапках" aria-pressed="true" title="Скрыть или показать блок «Основное» во временах и аспектах">
+              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14" /></svg>
+              <span class="hdr-pill-lbl">Основное</span>
+            </button>
+          </div>
+
+          <div class="hdr-scroll-fade hdr-scroll-fade-right">
+            <button type="button" class="hdr-scroll-hint comment-ui-btn" id="hdr-scroll-right" aria-label="Прокрутить фильтры вправо" title="Прокрутить вправо">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
   </div>
 
@@ -112,38 +134,6 @@
   <!-- Main Workspace Container -->
   <div class="page" id="top">
     <h1 class="sr-only">Времена в английском языке</h1>
-
-    <!-- Sticky Grammar Color Legend Dock -->
-    <nav id="legend" aria-label="Цвета и формы глаголов">
-      <div class="keys">
-        <button type="button" class="k k-aux" data-k="aux" data-tip="Вспомогательный глагол: задаёт время, строит вопрос и отрицание. Сам обычно не переводится." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.3 1.3" /><path d="M14 10.5a4 4 0 0 0-5.7 0L6 12.8a4 4 0 0 0 5.7 5.7l1.3-1.3" /></svg></span>
-          <b>be, do, have, will</b><span>помощник</span>
-        </button>
-        <button type="button" class="k k-neg" data-k="neg" data-tip="Ставится после первого помощника: will not have been." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M6.2 6.2l11.6 11.6" /></svg></span>
-          <b>not</b><span>отрицание</span>
-        </button>
-        <button type="button" class="k k-base" data-k="base" data-tip="V — начальная форма (live, be). Vs — форма для he/she/it в Present Simple (lives). Формы to be (am, is, are, was, were) здесь тоже основной глагол." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z" /></svg></span>
-          <b>V / Vs</b><span>основной глагол</span>
-        </button>
-        <button type="button" class="k k-ing" data-k="ing" data-tip="Окончание -ing показывает длительность: live → living, fly → flying. Все Continuous." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg></span>
-          <b>Ving</b><span>процесс</span>
-        </button>
-        <button type="button" class="k k-ed" data-k="ed" data-tip="V2 нужна в Past Simple, V3 (причастие прошедшего времени) во всех Perfect. Правильные глаголы получают -ed. Неправильные меняются целиком: find → found → found, fly → flew → flown." aria-pressed="false">
-          <span class="k-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6.5L5.5 12 11 17.5" /><path d="M18 6.5L12.5 12 18 17.5" /></svg></span>
-          <b>V2 / V3</b><span>прошедшие формы</span>
-        </button>
-      </div>
-      <div class="tip-wrap" id="legend-tip-wrap">
-        <p id="legend-tip" aria-live="polite">
-          <span class="legend-tip-dot" aria-hidden="true"></span>
-          <span id="legend-tip-text">Нажмите на любой цвет, чтобы подсветить эту часть во всей таблице.</span>
-        </p>
-      </div>
-    </nav>
 
     <!-- Grammar Reference Accordions -->
     <section class="rules-grid" id="grammar-rules" data-accordion aria-label="Ключевые правила">

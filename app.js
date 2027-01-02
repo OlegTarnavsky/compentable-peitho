@@ -22,6 +22,14 @@
     eyeOff: '<path d="M10.6 5.7A9.8 9.8 0 0 1 12 5.5c6.5 0 9.8 6.5 9.8 6.5a13.4 13.4 0 0 1-2.1 3"/><path d="M6.4 6.5C3.8 8.3 2.2 12 2.2 12s3.3 6.5 9.8 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     sparkle: '<path d="M12 4l2.1 5.9L20 12l-5.9 2.1L12 20l-2.1-5.9L4 12l5.9-2.1z"/>',
     sparkleOff: '<path d="M12 4l1.8 5.1M20 12l-4.2 1.5M12 20l-2.1-5.9L4 12l4.4-1.6"/><path d="M3 3l18 18"/>',
+    usage: '<path d="M4 6h16M4 12h10M4 18h14"/>',
+    usageOff: '<path d="M4 6h16M4 12h5M13 12h1M4 18h10"/><path d="M3 3l18 18"/>',
+    link: '<path d="M10 13.5a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-5.7 0L6 12.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/>',
+    ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6.2 6.2l11.6 11.6"/>',
+    bolt: '<path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12z"/>',
+    waves: '<path d="M3 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+    chevBackDouble: '<path d="M11 6.5L5.5 12 11 17.5"/><path d="M18 6.5L12.5 12 18 17.5"/>',
+    swatches: '<circle cx="8" cy="9" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="12" cy="16" r="2.2"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     swap: '<path d="M7 16V4m0 0L3.5 7.5M7 4l3.5 3.5"/><path d="M17 8v12m0 0l3.5-3.5M17 20l-3.5-3.5"/>'
@@ -637,12 +645,18 @@
     colFilter: 'all',
     timeFilter: 'all',
     formFilter: 'all',
+    hl: 'all',
     showExamples: true,
-    showMarkers: true
+    showMarkers: true,
+    showUsage: true,
+    hideBe: false
   };
 
   function loadSavedSettings() {
     try {
+      const legacyBe = localStorage.getItem('tenses_peitho_hide_be');
+      if (legacyBe === '1') state.hideBe = true;
+
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
@@ -663,8 +677,11 @@
       if (parsed.colFilter === 'all' || COLS[parsed.colFilter]) state.colFilter = parsed.colFilter;
       if (['all', 'past', 'present', 'future'].includes(parsed.timeFilter)) state.timeFilter = parsed.timeFilter;
       if (['all', 'pos', 'neg', 'que'].includes(parsed.formFilter)) state.formFilter = parsed.formFilter;
+      if (['all', 'aux', 'neg', 'base', 'ing', 'ed'].includes(parsed.hl)) state.hl = parsed.hl;
       if (typeof parsed.showExamples === 'boolean') state.showExamples = parsed.showExamples;
       if (typeof parsed.showMarkers === 'boolean') state.showMarkers = parsed.showMarkers;
+      if (typeof parsed.showUsage === 'boolean') state.showUsage = parsed.showUsage;
+      if (typeof parsed.hideBe === 'boolean') state.hideBe = parsed.hideBe;
     } catch (_) {}
   }
 
@@ -753,37 +770,76 @@
       stateKey: 'timeFilter',
       btnId: 'dd-btn-time',
       labelId: 'dd-label-time',
-      defaultTriggerHtml: '<span>Время</span>',
       options: [
-        { value: 'all', labelHtml: '<span>Все времена</span>', triggerHtml: '<span>Время</span>' },
-        { value: 'past', labelHtml: '<span class="seg-dot amber"></span><span>Past</span>', triggerHtml: '<span class="seg-dot amber"></span><span>Past</span>' },
-        { value: 'present', labelHtml: '<span class="seg-dot green"></span><span>Present</span>', triggerHtml: '<span class="seg-dot green"></span><span>Present</span>' },
-        { value: 'future', labelHtml: '<span class="seg-dot blue"></span><span>Future</span>', triggerHtml: '<span class="seg-dot blue"></span><span>Future</span>' }
+        { value: 'all', labelHtml: '<span>Все времена</span>', triggerHtml: '<span class="hdr-pill-lbl">Время</span>' },
+        { value: 'past', labelHtml: '<span class="seg-dot amber"></span><span>Past</span>', triggerHtml: '<span class="seg-dot amber"></span><span class="hdr-pill-lbl">Past</span>' },
+        { value: 'present', labelHtml: '<span class="seg-dot green"></span><span>Present</span>', triggerHtml: '<span class="seg-dot green"></span><span class="hdr-pill-lbl">Present</span>' },
+        { value: 'future', labelHtml: '<span class="seg-dot blue"></span><span>Future</span>', triggerHtml: '<span class="seg-dot blue"></span><span class="hdr-pill-lbl">Future</span>' }
       ]
     },
     col: {
       stateKey: 'colFilter',
       btnId: 'dd-btn-col',
       labelId: 'dd-label-col',
-      defaultTriggerHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Аспект</span>`,
       options: [
-        { value: 'all', labelHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Все аспекты</span>`, triggerHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Аспект</span>` },
-        { value: 'simple', labelHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13.5, 2)}</span><span>Simple</span>`, triggerHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13, 2)}</span><span>Simple</span>` },
-        { value: 'continuous', labelHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13.5, 2)}</span><span>Continuous</span>`, triggerHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13, 2)}</span><span>Continuous</span>` },
-        { value: 'perfect', labelHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13.5, 2)}</span><span>Perfect</span>`, triggerHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13, 2)}</span><span>Perfect</span>` },
-        { value: 'perfect_continuous', labelHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13.5, 2)}</span><span>Perfect Cont.</span>`, triggerHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13, 2)}</span><span>Perf. Cont.</span>` }
+        { value: 'all', labelHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Все аспекты</span>`, triggerHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span class="hdr-pill-lbl">Аспект</span>` },
+        { value: 'simple', labelHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13.5, 2)}</span><span>Simple</span>`, triggerHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13, 2)}</span><span class="hdr-pill-lbl">Simple</span>` },
+        { value: 'continuous', labelHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13.5, 2)}</span><span>Continuous</span>`, triggerHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13, 2)}</span><span class="hdr-pill-lbl">Continuous</span>` },
+        { value: 'perfect', labelHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13.5, 2)}</span><span>Perfect</span>`, triggerHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13, 2)}</span><span class="hdr-pill-lbl">Perfect</span>` },
+        { value: 'perfect_continuous', labelHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13.5, 2)}</span><span>Perfect Cont.</span>`, triggerHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13, 2)}</span><span class="hdr-pill-lbl">Perf. Cont.</span>` }
       ]
     },
     form: {
       stateKey: 'formFilter',
       btnId: 'dd-btn-form',
       labelId: 'dd-label-form',
-      defaultTriggerHtml: '<span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span><span>Формы</span>',
       options: [
-        { value: 'all', labelHtml: '<span>Все</span><span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span>', triggerHtml: '<span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span><span>Формы</span>' },
-        { value: 'pos', labelHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span>Утверждение</span>', triggerHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span>Утв.</span>' },
-        { value: 'neg', labelHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span>Отрицание</span>', triggerHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span>Отр.</span>' },
-        { value: 'que', labelHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span>Вопрос</span>', triggerHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span>Вопр.</span>' }
+        { value: 'all', labelHtml: '<span>Все</span><span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span>', triggerHtml: '<span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span><span class="hdr-pill-lbl">Формы</span>' },
+        { value: 'pos', labelHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span>Утверждение</span>', triggerHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span class="hdr-pill-lbl">Утв.</span>' },
+        { value: 'neg', labelHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span>Отрицание</span>', triggerHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span class="hdr-pill-lbl">Отр.</span>' },
+        { value: 'que', labelHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span>Вопрос</span>', triggerHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span class="hdr-pill-lbl">Вопр.</span>' }
+      ]
+    },
+    hl: {
+      stateKey: 'hl',
+      btnId: 'dd-btn-hl',
+      labelId: 'dd-label-hl',
+      options: [
+        {
+          value: 'all',
+          labelHtml: `<span class="seg-ico" aria-hidden="true">${iconSvg('swatches', 14, 1.9)}</span><span>Все цвета и окончания</span>`,
+          triggerHtml: `<span class="seg-ico" aria-hidden="true">${iconSvg('swatches', 13.5, 1.9)}</span><span class="hdr-pill-lbl">Окончания</span>`
+        },
+        {
+          value: 'aux',
+          labelHtml: `<span class="hdr-dd-ico-pill aux" aria-hidden="true">${iconSvg('link', 13, 2)}</span><span class="hdr-dd-stack"><span class="hdr-dd-head"><b>be, do, have, will</b><span class="hdr-dd-role">помощник</span></span><span class="hdr-dd-sub">Задаёт время, строит вопрос и отрицание</span></span>`,
+          triggerHtml: `${iconSvg('link', 13, 2)}<span class="hdr-pill-lbl">Помощник</span>`,
+          hasSub: true
+        },
+        {
+          value: 'neg',
+          labelHtml: `<span class="hdr-dd-ico-pill neg" aria-hidden="true">${iconSvg('ban', 13, 2)}</span><span class="hdr-dd-stack"><span class="hdr-dd-head"><b>not</b><span class="hdr-dd-role">отрицание</span></span><span class="hdr-dd-sub">Ставится после первого помощника</span></span>`,
+          triggerHtml: `${iconSvg('ban', 13, 2)}<span class="hdr-pill-lbl">not</span>`,
+          hasSub: true
+        },
+        {
+          value: 'base',
+          labelHtml: `<span class="hdr-dd-ico-pill base" aria-hidden="true">${iconSvg('bolt', 13, 2)}</span><span class="hdr-dd-stack"><span class="hdr-dd-head"><b>V / Vs</b><span class="hdr-dd-role">основной глагол</span></span><span class="hdr-dd-sub">Начальная форма, Vs для he/she/it и to be</span></span>`,
+          triggerHtml: `${iconSvg('bolt', 13, 2)}<span class="hdr-pill-lbl">V / Vs</span>`,
+          hasSub: true
+        },
+        {
+          value: 'ing',
+          labelHtml: `<span class="hdr-dd-ico-pill ing" aria-hidden="true">${iconSvg('waves', 13, 2)}</span><span class="hdr-dd-stack"><span class="hdr-dd-head"><b>Ving</b><span class="hdr-dd-role">процесс</span></span><span class="hdr-dd-sub">Показывает длительность во всех Continuous</span></span>`,
+          triggerHtml: `${iconSvg('waves', 13, 2)}<span class="hdr-pill-lbl">Ving</span>`,
+          hasSub: true
+        },
+        {
+          value: 'ed',
+          labelHtml: `<span class="hdr-dd-ico-pill ed" aria-hidden="true">${iconSvg('chevBackDouble', 13, 2)}</span><span class="hdr-dd-stack"><span class="hdr-dd-head"><b>V2 / V3</b><span class="hdr-dd-role">прошедшие формы</span></span><span class="hdr-dd-sub">V2 в Past Simple, V3 во всех Perfect</span></span>`,
+          triggerHtml: `${iconSvg('chevBackDouble', 13, 2)}<span class="hdr-pill-lbl">V2 / V3</span>`,
+          hasSub: true
+        }
       ]
     }
   };
@@ -819,7 +875,7 @@
     menu.innerHTML = cfg.options.map(opt => {
       const active = opt.value === currentVal;
       return `
-        <button type="button" class="hdr-dd-opt${active ? ' active' : ''}" role="menuitemradio" aria-checked="${active}" data-dd-key="${key}" data-dd-val="${opt.value}">
+        <button type="button" class="hdr-dd-opt${active ? ' active' : ''}${opt.hasSub ? ' has-sub' : ''}" role="menuitemradio" aria-checked="${active}" data-dd-key="${key}" data-dd-val="${opt.value}">
           <span class="hdr-dd-opt-left">${opt.labelHtml}</span>
           <span class="hdr-dd-check" aria-hidden="true">${iconSvg('check', 13, 2.3)}</span>
         </button>
@@ -828,7 +884,7 @@
 
     menu.hidden = false;
     const rect = triggerBtn.getBoundingClientRect();
-    const menuW = menu.offsetWidth || 200;
+    const menuW = menu.offsetWidth || 210;
     const left = Math.max(10, Math.min(rect.left, window.innerWidth - menuW - 10));
     const top = rect.bottom + 6;
     menu.style.left = `${left}px`;
@@ -838,14 +894,15 @@
   function syncBeButtonUI() {
     const btnBe = document.getElementById('btn-toggle-be');
     if (!btnBe) return;
-    const beHidden = document.body.classList.contains('no-be');
+    const beHidden = Boolean(state.hideBe);
+    document.body.classList.toggle('no-be', beHidden);
     const disabled = !state.showExamples;
     btnBe.disabled = disabled;
     if (disabled) btnBe.setAttribute('aria-disabled', 'true');
     else btnBe.removeAttribute('aria-disabled');
     btnBe.classList.toggle('is-off', !disabled && beHidden);
     btnBe.setAttribute('aria-pressed', String(!disabled && !beHidden));
-    btnBe.innerHTML = `${iconSvg(beHidden ? 'eye' : 'eyeOff', 13, 1.9)}<span>to be</span>`;
+    btnBe.innerHTML = `${iconSvg(beHidden ? 'eye' : 'eyeOff', 13.5, 1.9)}<span class="hdr-pill-lbl">to be</span>`;
     btnBe.title = disabled
       ? 'Доступно, только когда включены примеры'
       : (beHidden ? 'Показать примеры с to be' : 'Скрыть примеры с to be');
@@ -858,14 +915,21 @@
       const val = state[cfg.stateKey];
       const opt = cfg.options.find(o => o.value === val) || cfg.options[0];
       if (lbl) lbl.innerHTML = opt.triggerHtml;
-      if (btn) btn.classList.toggle('is-filtered', val !== 'all');
+      if (btn) {
+        if (key === 'hl') {
+          btn.classList.remove('is-filtered', 'is-hl-aux', 'is-hl-neg', 'is-hl-base', 'is-hl-ing', 'is-hl-ed');
+          if (val !== 'all') btn.classList.add(`is-hl-${val}`);
+        } else {
+          btn.classList.toggle('is-filtered', val !== 'all');
+        }
+      }
     });
 
     const btnEx = document.getElementById('btn-toggle-examples');
     if (btnEx) {
       btnEx.classList.toggle('is-off', !state.showExamples);
       btnEx.setAttribute('aria-pressed', String(state.showExamples));
-      btnEx.innerHTML = `${iconSvg(state.showExamples ? 'eye' : 'eyeOff', 13.5, 1.9)}<span>${state.showExamples ? 'Примеры' : 'Без примеров'}</span>`;
+      btnEx.innerHTML = `${iconSvg(state.showExamples ? 'eye' : 'eyeOff', 13.5, 1.9)}<span class="hdr-pill-lbl">${state.showExamples ? 'Примеры' : 'Без примеров'}</span>`;
     }
 
     syncBeButtonUI();
@@ -874,8 +938,16 @@
     if (btnMk) {
       btnMk.classList.toggle('is-off', !state.showMarkers);
       btnMk.setAttribute('aria-pressed', String(state.showMarkers));
-      btnMk.innerHTML = `${iconSvg(state.showMarkers ? 'sparkle' : 'sparkleOff', 13.5, 1.9)}<span>${state.showMarkers ? 'Маркеры' : 'Без маркеров'}</span>`;
+      btnMk.innerHTML = `${iconSvg(state.showMarkers ? 'sparkle' : 'sparkleOff', 13.5, 1.9)}<span class="hdr-pill-lbl">${state.showMarkers ? 'Маркеры' : 'Без маркеров'}</span>`;
       btnMk.title = state.showMarkers ? 'Скрыть слова-маркеры' : 'Показать слова-маркеры';
+    }
+
+    const btnUs = document.getElementById('btn-toggle-usage');
+    if (btnUs) {
+      btnUs.classList.toggle('is-off', !state.showUsage);
+      btnUs.setAttribute('aria-pressed', String(state.showUsage));
+      btnUs.innerHTML = `${iconSvg(state.showUsage ? 'usage' : 'usageOff', 13.5, 1.9)}<span class="hdr-pill-lbl">${state.showUsage ? 'Основное' : 'Без основного'}</span>`;
+      btnUs.title = state.showUsage ? 'Скрыть блок «Основное» во временах и аспектах' : 'Показать блок «Основное» во временах и аспектах';
     }
   }
 
@@ -999,8 +1071,11 @@
     grid.style.setProperty('--n', state.colFilter === 'all' ? 4 : 1);
     grid.classList.toggle('single-col', state.colFilter !== 'all');
     grid.dataset.form = state.formFilter;
+    if (state.hl && state.hl !== 'all') grid.dataset.hl = state.hl;
+    else delete grid.dataset.hl;
     grid.classList.toggle('no-ex', !state.showExamples);
     grid.classList.toggle('no-mk', !state.showMarkers);
+    grid.classList.toggle('no-usage', !state.showUsage);
     requestAnimationFrame(syncMobileAspectNav);
   }
 
@@ -1594,13 +1669,16 @@
     const islandWrap = document.getElementById('island-wrap');
     const filtersWrap = document.getElementById('header-filters-wrap');
     const filtersBar = document.getElementById('header-filters');
+    const scrollLeftBtn = document.getElementById('hdr-scroll-left');
     const scrollRightBtn = document.getElementById('hdr-scroll-right');
 
     const syncFilterScrollCue = () => {
       if (!filtersWrap || !filtersBar) return;
       const maxScroll = filtersBar.scrollWidth - filtersBar.clientWidth;
-      filtersWrap.classList.toggle('can-scroll-left', maxScroll > 4 && filtersBar.scrollLeft > 4);
-      filtersWrap.classList.toggle('can-scroll-right', maxScroll > 4 && filtersBar.scrollLeft < maxScroll - 4);
+      const canX = maxScroll > 4;
+      filtersBar.classList.toggle('can-drag-x', canX);
+      filtersWrap.classList.toggle('can-scroll-left', canX && filtersBar.scrollLeft > 4);
+      filtersWrap.classList.toggle('can-scroll-right', canX && filtersBar.scrollLeft < maxScroll - 4);
     };
 
     const syncIslandHeight = () => {
@@ -1618,10 +1696,78 @@
       new ResizeObserver(syncFilterScrollCue).observe(filtersBar);
     }
     filtersBar?.addEventListener('scroll', syncFilterScrollCue, { passive: true });
+    scrollLeftBtn?.addEventListener('click', () => {
+      filtersBar?.scrollBy({ left: -170, behavior: 'smooth' });
+    });
     scrollRightBtn?.addEventListener('click', () => {
-      filtersBar?.scrollBy({ left: 150, behavior: 'smooth' });
+      filtersBar?.scrollBy({ left: 170, behavior: 'smooth' });
     });
     window.addEventListener('resize', syncIslandHeight, { passive: true });
+
+    // Horizontal LMB drag-to-scroll directly over the header filters bar
+    if (filtersBar) {
+      let fDrag = null;
+      let suppressFilterClick = false;
+      let suppressFilterTimer = 0;
+
+      filtersBar.addEventListener('dragstart', e => e.preventDefault());
+      filtersBar.addEventListener('pointerdown', e => {
+        suppressFilterClick = false;
+        if (
+          e.pointerType === 'touch' ||
+          e.button !== 0 ||
+          filtersBar.scrollWidth <= filtersBar.clientWidth + 4
+        ) return;
+        fDrag = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startScrollLeft: filtersBar.scrollLeft,
+          active: false
+        };
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!fDrag || e.pointerId !== fDrag.id) return;
+        if (e.pointerType === 'mouse' && e.buttons === 0) return stopFilterDrag();
+        const dx = e.clientX - fDrag.startX;
+        if (!fDrag.active) {
+          if (Math.abs(dx) < 5) return;
+          fDrag.active = true;
+          suppressFilterClick = true;
+          closeHeaderDropdown();
+          filtersBar.classList.add('is-panning');
+          try { filtersBar.setPointerCapture(fDrag.id); } catch (_) {}
+        }
+        const max = Math.max(0, filtersBar.scrollWidth - filtersBar.clientWidth);
+        const next = Math.max(0, Math.min(max, fDrag.startScrollLeft - dx));
+        filtersBar.scrollLeft = next;
+      });
+
+      function stopFilterDrag(e) {
+        if (!fDrag) return;
+        if (e && e.pointerId != null && e.pointerId !== fDrag.id) return;
+        const wasActive = fDrag.active;
+        const id = fDrag.id;
+        fDrag = null;
+        filtersBar.classList.remove('is-panning');
+        try { if (filtersBar.hasPointerCapture(id)) filtersBar.releasePointerCapture(id); } catch (_) {}
+        if (wasActive) {
+          clearTimeout(suppressFilterTimer);
+          suppressFilterTimer = setTimeout(() => { suppressFilterClick = false; }, 120);
+        }
+      }
+
+      window.addEventListener('pointerup', stopFilterDrag);
+      window.addEventListener('pointercancel', stopFilterDrag);
+      window.addEventListener('blur', () => stopFilterDrag());
+
+      filtersBar.addEventListener('click', e => {
+        if (!suppressFilterClick) return;
+        suppressFilterClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+    }
   }
 
   function initControlsAndRules() {
@@ -1639,7 +1785,11 @@
       if (!opt) return;
       const cfg = DROPDOWN_CONFIG[opt.dataset.ddKey];
       if (!cfg) return;
-      state[cfg.stateKey] = opt.dataset.ddVal;
+      const nextVal = opt.dataset.ddVal;
+      // Clicking the already-selected highlight toggles it back to 'all'
+      state[cfg.stateKey] = (opt.dataset.ddKey === 'hl' && state.hl === nextVal && nextVal !== 'all')
+        ? 'all'
+        : nextVal;
       closeHeaderDropdown();
       syncToolbarUI();
       saveSettings();
@@ -1672,26 +1822,21 @@
       renderGrid();
     });
 
-    document.getElementById('btn-save-settings')?.addEventListener('click', () => {
-      const ok = saveSettings();
-      showToast(ok ? 'Настройки и порядок таблицы сохранены' : 'Не удалось сохранить настройки', ok ? 'green' : 'amber');
+    document.getElementById('btn-toggle-usage')?.addEventListener('click', () => {
+      state.showUsage = !state.showUsage;
+      syncToolbarUI();
+      saveSettings();
+      renderGrid();
     });
 
-    // Legend interactive grammar isolation
-    const legend = document.getElementById('legend');
-    const legendTipText = document.getElementById('legend-tip-text');
-    legend.addEventListener('click', e => {
-      const b = e.target.closest('.k');
-      if (!b) return;
-      const grid = document.getElementById('tenses-grid');
-      const on = grid.dataset.hl !== b.dataset.k;
-      document.querySelectorAll('.k').forEach(k => k.setAttribute('aria-pressed', String(on && k === b)));
-      if (on) grid.dataset.hl = b.dataset.k;
-      else delete grid.dataset.hl;
-      if (legendTipText) {
-        legendTipText.textContent = on ? b.dataset.tip : 'Нажмите на любой цвет, чтобы подсветить эту часть во всей таблице.';
-      }
+    document.getElementById('btn-save-settings')?.addEventListener('click', () => {
+      const ok = saveSettings();
+      showToast(ok ? 'Настройки сохранены (также сохраняются автоматически)' : 'Не удалось сохранить настройки', ok ? 'green' : 'amber');
     });
+
+    // Guarantee automatic persistence before leaving/reloading page
+    window.addEventListener('beforeunload', saveSettings);
+    window.addEventListener('pagehide', saveSettings);
 
     // Silky Accordions — on desktop (>820px) clicking either rule opens/closes both columns together
     document.querySelectorAll('[data-accordion] .acc-trigger').forEach(trig => {
@@ -1710,19 +1855,18 @@
       });
     });
 
-    // Global "to be" toggle (active only when examples are enabled)
+    // Global "to be" toggle (active only when examples are enabled; auto-saved in state)
     const btnBe = document.getElementById('btn-toggle-be');
     const setGlobalBe = hidden => {
-      document.body.classList.toggle('no-be', hidden);
+      state.hideBe = Boolean(hidden);
       syncBeButtonUI();
+      saveSettings();
       try { localStorage.setItem('tenses_peitho_hide_be', hidden ? '1' : ''); } catch (_) {}
     };
-    let savedBeOff = false;
-    try { savedBeOff = localStorage.getItem('tenses_peitho_hide_be') === '1'; } catch (_) {}
-    setGlobalBe(savedBeOff);
+    syncBeButtonUI();
     btnBe?.addEventListener('click', () => {
       if (!state.showExamples) return;
-      setGlobalBe(!document.body.classList.contains('no-be'));
+      setGlobalBe(!state.hideBe);
     });
 
     // Modal close handlers
@@ -1732,7 +1876,7 @@
       if (e.target.id === 'detail-modal') closeDetailModal();
     });
 
-    // Reset button (also resets legend filter and global to-be toggle)
+    // Reset button (also resets grammar highlight, usage toggle, and to-be toggle)
     const resetAll = () => {
       closeHeaderDropdown();
       state.rowOrder = [...DEFAULT_ROW_ORDER];
@@ -1740,14 +1884,11 @@
       state.colFilter = 'all';
       state.timeFilter = 'all';
       state.formFilter = 'all';
+      state.hl = 'all';
       state.showExamples = true;
       state.showMarkers = true;
-      const grid = document.getElementById('tenses-grid');
-      delete grid.dataset.hl;
-      document.querySelectorAll('.k').forEach(k => k.setAttribute('aria-pressed', 'false'));
-      if (legendTipText) {
-        legendTipText.textContent = 'Нажмите на любой цвет, чтобы подсветить эту часть во всей таблице.';
-      }
+      state.showUsage = true;
+      state.hideBe = false;
       setGlobalBe(false);
       syncToolbarUI();
       saveSettings();
