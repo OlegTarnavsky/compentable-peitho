@@ -742,25 +742,121 @@
   }
 
   /* ==========================================================================
-     6. TOOLBAR & THEME SYNCHRONIZATION
+     6. HEADER DROPDOWN FILTERS & TOOLBAR SYNCHRONIZATION
      ========================================================================== */
-  function syncToolbarUI(instantSeg = false) {
-    document.querySelectorAll('.time-filter-btn').forEach(b => {
-      const active = b.dataset.timeFilter === state.timeFilter;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
+  const GRID_4_ICO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>';
 
-    document.querySelectorAll('.col-filter-btn').forEach(b => {
-      const active = b.dataset.colFilter === state.colFilter;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
+  const DROPDOWN_CONFIG = {
+    time: {
+      stateKey: 'timeFilter',
+      btnId: 'dd-btn-time',
+      labelId: 'dd-label-time',
+      defaultTriggerHtml: '<span>Время</span>',
+      options: [
+        { value: 'all', labelHtml: '<span>Все времена</span>', triggerHtml: '<span>Время</span>' },
+        { value: 'past', labelHtml: '<span class="seg-dot amber"></span><span>Past</span>', triggerHtml: '<span class="seg-dot amber"></span><span>Past</span>' },
+        { value: 'present', labelHtml: '<span class="seg-dot green"></span><span>Present</span>', triggerHtml: '<span class="seg-dot green"></span><span>Present</span>' },
+        { value: 'future', labelHtml: '<span class="seg-dot blue"></span><span>Future</span>', triggerHtml: '<span class="seg-dot blue"></span><span>Future</span>' }
+      ]
+    },
+    col: {
+      stateKey: 'colFilter',
+      btnId: 'dd-btn-col',
+      labelId: 'dd-label-col',
+      defaultTriggerHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Аспект</span>`,
+      options: [
+        { value: 'all', labelHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Все аспекты</span>`, triggerHtml: `<span class="seg-ico" aria-hidden="true">${GRID_4_ICO}</span><span>Аспект</span>` },
+        { value: 'simple', labelHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13.5, 2)}</span><span>Simple</span>`, triggerHtml: `<span class="seg-ico blue" aria-hidden="true">${iconSvg('repeat', 13, 2)}</span><span>Simple</span>` },
+        { value: 'continuous', labelHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13.5, 2)}</span><span>Continuous</span>`, triggerHtml: `<span class="seg-ico violet" aria-hidden="true">${iconSvg('activity', 13, 2)}</span><span>Continuous</span>` },
+        { value: 'perfect', labelHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13.5, 2)}</span><span>Perfect</span>`, triggerHtml: `<span class="seg-ico green" aria-hidden="true">${iconSvg('checkCheck', 13, 2)}</span><span>Perfect</span>` },
+        { value: 'perfect_continuous', labelHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13.5, 2)}</span><span>Perfect Cont.</span>`, triggerHtml: `<span class="seg-ico amber" aria-hidden="true">${iconSvg('hourglass', 13, 2)}</span><span>Perf. Cont.</span>` }
+      ]
+    },
+    form: {
+      stateKey: 'formFilter',
+      btnId: 'dd-btn-form',
+      labelId: 'dd-label-form',
+      defaultTriggerHtml: '<span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span><span>Формы</span>',
+      options: [
+        { value: 'all', labelHtml: '<span>Все</span><span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span>', triggerHtml: '<span class="seg-signs-all" aria-hidden="true"><span class="pos">+</span><span class="neg">−</span><span class="que">?</span></span><span>Формы</span>' },
+        { value: 'pos', labelHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span>Утверждение</span>', triggerHtml: '<span class="seg-sign pos" aria-hidden="true">+</span><span>Утв.</span>' },
+        { value: 'neg', labelHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span>Отрицание</span>', triggerHtml: '<span class="seg-sign neg" aria-hidden="true">−</span><span>Отр.</span>' },
+        { value: 'que', labelHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span>Вопрос</span>', triggerHtml: '<span class="seg-sign que" aria-hidden="true">?</span><span>Вопр.</span>' }
+      ]
+    }
+  };
 
-    document.querySelectorAll('.form-filter-btn').forEach(b => {
-      const active = b.dataset.formFilter === state.formFilter;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
+  let openDropdownKey = null;
+
+  function closeHeaderDropdown() {
+    const menu = document.getElementById('hdr-dropdown-menu');
+    if (menu) menu.hidden = true;
+    document.querySelectorAll('[data-dropdown]').forEach(btn => {
+      btn.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+    openDropdownKey = null;
+  }
+
+  function openHeaderDropdown(key, triggerBtn) {
+    const menu = document.getElementById('hdr-dropdown-menu');
+    const cfg = DROPDOWN_CONFIG[key];
+    if (!menu || !cfg || !triggerBtn) return;
+
+    if (openDropdownKey === key && !menu.hidden) {
+      closeHeaderDropdown();
+      return;
+    }
+
+    closeHeaderDropdown();
+    openDropdownKey = key;
+    triggerBtn.classList.add('is-open');
+    triggerBtn.setAttribute('aria-expanded', 'true');
+
+    const currentVal = state[cfg.stateKey];
+    menu.innerHTML = cfg.options.map(opt => {
+      const active = opt.value === currentVal;
+      return `
+        <button type="button" class="hdr-dd-opt${active ? ' active' : ''}" role="menuitemradio" aria-checked="${active}" data-dd-key="${key}" data-dd-val="${opt.value}">
+          <span class="hdr-dd-opt-left">${opt.labelHtml}</span>
+          <span class="hdr-dd-check" aria-hidden="true">${iconSvg('check', 13, 2.3)}</span>
+        </button>
+      `;
+    }).join('');
+
+    menu.hidden = false;
+    const rect = triggerBtn.getBoundingClientRect();
+    const menuW = menu.offsetWidth || 200;
+    const left = Math.max(10, Math.min(rect.left, window.innerWidth - menuW - 10));
+    const top = rect.bottom + 6;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+  }
+
+  function syncBeButtonUI() {
+    const btnBe = document.getElementById('btn-toggle-be');
+    if (!btnBe) return;
+    const beHidden = document.body.classList.contains('no-be');
+    const disabled = !state.showExamples;
+    btnBe.disabled = disabled;
+    if (disabled) btnBe.setAttribute('aria-disabled', 'true');
+    else btnBe.removeAttribute('aria-disabled');
+    btnBe.classList.toggle('is-off', !disabled && beHidden);
+    btnBe.setAttribute('aria-pressed', String(!disabled && !beHidden));
+    btnBe.innerHTML = `${iconSvg(beHidden ? 'eye' : 'eyeOff', 13, 1.9)}<span>to be</span>`;
+    btnBe.title = disabled
+      ? 'Доступно, только когда включены примеры'
+      : (beHidden ? 'Показать примеры с to be' : 'Скрыть примеры с to be');
+  }
+
+  function syncToolbarUI() {
+    Object.entries(DROPDOWN_CONFIG).forEach(([key, cfg]) => {
+      const btn = document.getElementById(cfg.btnId);
+      const lbl = document.getElementById(cfg.labelId);
+      const val = state[cfg.stateKey];
+      const opt = cfg.options.find(o => o.value === val) || cfg.options[0];
+      if (lbl) lbl.innerHTML = opt.triggerHtml;
+      if (btn) btn.classList.toggle('is-filtered', val !== 'all');
     });
 
     const btnEx = document.getElementById('btn-toggle-examples');
@@ -768,16 +864,16 @@
       btnEx.classList.toggle('is-off', !state.showExamples);
       btnEx.setAttribute('aria-pressed', String(state.showExamples));
       const span = btnEx.querySelector('span');
-      if (span) span.textContent = state.showExamples ? 'Примеры' : 'Только формулы';
+      if (span) span.textContent = state.showExamples ? 'Примеры' : 'Без примеров';
     }
+
+    syncBeButtonUI();
 
     const btnMk = document.getElementById('btn-toggle-markers');
     if (btnMk) {
       btnMk.classList.toggle('is-off', !state.showMarkers);
       btnMk.setAttribute('aria-pressed', String(state.showMarkers));
     }
-
-    requestAnimationFrame(() => repositionAllSegs(instantSeg));
   }
 
   /* ==========================================================================
@@ -1490,53 +1586,71 @@
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+
+    // Keep --island-h synced with floating header height across all viewports
+    const islandWrap = document.getElementById('island-wrap');
+    const syncIslandHeight = () => {
+      if (!islandWrap) return;
+      const rect = islandWrap.getBoundingClientRect();
+      const total = Math.ceil(rect.bottom);
+      document.documentElement.style.setProperty('--island-h', `${total}px`);
+    };
+    syncIslandHeight();
+    if (islandWrap && 'ResizeObserver' in window) {
+      new ResizeObserver(syncIslandHeight).observe(islandWrap);
+    }
+    window.addEventListener('resize', syncIslandHeight, { passive: true });
   }
 
   function initControlsAndRules() {
-    document.querySelectorAll('.seg').forEach(initSegmented);
-
-    document.querySelectorAll('.time-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.timeFilter = btn.dataset.timeFilter;
-        syncToolbarUI(false);
-        saveSettings();
-        renderGrid();
+    // Header dropdown filter triggers
+    document.querySelectorAll('[data-dropdown]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        openHeaderDropdown(btn.dataset.dropdown, btn);
       });
     });
 
-    document.querySelectorAll('.col-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.colFilter = btn.dataset.colFilter;
-        syncToolbarUI(false);
-        saveSettings();
-        renderGrid();
-      });
+    const ddMenu = document.getElementById('hdr-dropdown-menu');
+    ddMenu?.addEventListener('click', e => {
+      const opt = e.target.closest('.hdr-dd-opt');
+      if (!opt) return;
+      const cfg = DROPDOWN_CONFIG[opt.dataset.ddKey];
+      if (!cfg) return;
+      state[cfg.stateKey] = opt.dataset.ddVal;
+      closeHeaderDropdown();
+      syncToolbarUI();
+      saveSettings();
+      renderGrid();
     });
 
-    document.querySelectorAll('.form-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.formFilter = btn.dataset.formFilter;
-        syncToolbarUI(false);
-        saveSettings();
-        renderGrid();
-      });
+    document.addEventListener('click', e => {
+      if (openDropdownKey && !e.target.closest('#hdr-dropdown-menu') && !e.target.closest('[data-dropdown]')) {
+        closeHeaderDropdown();
+      }
     });
+    window.addEventListener('scroll', () => {
+      if (openDropdownKey) closeHeaderDropdown();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (openDropdownKey) closeHeaderDropdown();
+    }, { passive: true });
 
-    document.getElementById('btn-toggle-examples').addEventListener('click', () => {
+    document.getElementById('btn-toggle-examples')?.addEventListener('click', () => {
       state.showExamples = !state.showExamples;
-      syncToolbarUI(false);
+      syncToolbarUI();
       saveSettings();
       renderGrid();
     });
 
-    document.getElementById('btn-toggle-markers').addEventListener('click', () => {
+    document.getElementById('btn-toggle-markers')?.addEventListener('click', () => {
       state.showMarkers = !state.showMarkers;
-      syncToolbarUI(false);
+      syncToolbarUI();
       saveSettings();
       renderGrid();
     });
 
-    document.getElementById('btn-save-settings').addEventListener('click', () => {
+    document.getElementById('btn-save-settings')?.addEventListener('click', () => {
       const ok = saveSettings();
       showToast(ok ? 'Настройки и порядок таблицы сохранены' : 'Не удалось сохранить настройки', ok ? 'green' : 'amber');
     });
@@ -1574,47 +1688,31 @@
       });
     });
 
-    // Global "to be" toggle (in top toolbar only)
-    function beBtnLabel(off) {
-      return `${iconSvg(off ? 'eye' : 'eyeOff', 13.5, 1.9)}<span>${off ? 'Показать' : 'Скрыть'} to be</span>`;
-    }
-
+    // Global "to be" toggle (active only when examples are enabled)
     const btnBe = document.getElementById('btn-toggle-be');
     const setGlobalBe = hidden => {
       document.body.classList.toggle('no-be', hidden);
-      btnBe.classList.toggle('is-off', hidden);
-      btnBe.setAttribute('aria-pressed', String(!hidden));
-      btnBe.innerHTML = beBtnLabel(hidden);
+      syncBeButtonUI();
       try { localStorage.setItem('tenses_peitho_hide_be', hidden ? '1' : ''); } catch (_) {}
     };
     let savedBeOff = false;
     try { savedBeOff = localStorage.getItem('tenses_peitho_hide_be') === '1'; } catch (_) {}
     setGlobalBe(savedBeOff);
-    btnBe.addEventListener('click', () => setGlobalBe(!document.body.classList.contains('no-be')));
-
-    // Modal close handlers & Escape
-    document.getElementById('btn-close-modal').addEventListener('click', closeDetailModal);
-    document.getElementById('tl-close-modal').addEventListener('click', closeDetailModal);
-    document.getElementById('detail-modal').addEventListener('click', e => {
-      if (e.target.id === 'detail-modal') closeDetailModal();
+    btnBe?.addEventListener('click', () => {
+      if (!state.showExamples) return;
+      setGlobalBe(!document.body.classList.contains('no-be'));
     });
 
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (dragCtx) {
-          dragCtx = null;
-          window.removeEventListener('pointermove', onHeaderPointerMove);
-          window.removeEventListener('pointerup', onHeaderPointerUp);
-          window.removeEventListener('pointercancel', onHeaderPointerUp);
-          clearDragVisuals();
-        } else {
-          closeDetailModal();
-        }
-      }
+    // Modal close handlers
+    document.getElementById('btn-close-modal')?.addEventListener('click', closeDetailModal);
+    document.getElementById('tl-close-modal')?.addEventListener('click', closeDetailModal);
+    document.getElementById('detail-modal')?.addEventListener('click', e => {
+      if (e.target.id === 'detail-modal') closeDetailModal();
     });
 
     // Reset button (also resets legend filter and global to-be toggle)
     const resetAll = () => {
+      closeHeaderDropdown();
       state.rowOrder = [...DEFAULT_ROW_ORDER];
       state.colOrder = [...DEFAULT_COL_ORDER];
       state.colFilter = 'all';
@@ -1629,17 +1727,555 @@
         legendTipText.textContent = 'Нажмите на любой цвет, чтобы подсветить эту часть во всей таблице.';
       }
       setGlobalBe(false);
-      syncToolbarUI(false);
+      syncToolbarUI();
       saveSettings();
       renderGrid();
       showToast('Порядок и фильтры сброшены по умолчанию', 'green');
     };
-    document.getElementById('btn-reset-order').addEventListener('click', resetAll);
     document.getElementById('island-reset-btn')?.addEventListener('click', resetAll);
   }
 
   /* ==========================================================================
-     11. BOOTSTRAP
+     11. VISUAL ELEMENT COMMENTING & VOICE DICTATION SYSTEM
+     ========================================================================== */
+  function initCommentSystem() {
+    const COMMENTS_KEY = 'compentable_peitho_comments_v1';
+    const btnMode = document.getElementById('btn-comment-mode');
+    const btnDrawer = document.getElementById('btn-comments-drawer');
+    const badgeEl = document.getElementById('comment-count-badge');
+    const hoverBox = document.getElementById('comment-hover-box');
+    const hoverLabel = document.getElementById('comment-hover-label');
+    const pinsLayer = document.getElementById('comment-pins-layer');
+    const hud = document.getElementById('comment-mode-hud');
+    const hudCount = document.getElementById('hud-count');
+    const hudOpenDrawer = document.getElementById('hud-open-drawer');
+    const hudExit = document.getElementById('hud-exit-mode');
+
+    const popover = document.getElementById('comment-popover');
+    const cpTargetName = document.getElementById('cp-target-name');
+    const cpTargetSel = document.getElementById('cp-target-sel');
+    const textarea = document.getElementById('comment-textarea');
+    const voiceBtn = document.getElementById('comment-voice-btn');
+    const voiceLbl = document.getElementById('comment-voice-lbl');
+    const voiceStatus = document.getElementById('comment-voice-status');
+    const cpCloseBtn = document.getElementById('cp-close-btn');
+    const cpCancelBtn = document.getElementById('cp-cancel-btn');
+    const cpSaveBtn = document.getElementById('cp-save-btn');
+    const cpDeleteBtn = document.getElementById('cp-delete-btn');
+
+    const drawerBackdrop = document.getElementById('comment-drawer-backdrop');
+    const drawerList = document.getElementById('drawer-list');
+    const drawerCountTag = document.getElementById('drawer-count-tag');
+    const drawerCloseBtn = document.getElementById('drawer-close-btn');
+    const drawerClearBtn = document.getElementById('drawer-clear-btn');
+    const drawerCopyBtn = document.getElementById('drawer-copy-btn');
+
+    let commentMode = false;
+    let comments = [];
+    let editingId = null;
+    let activeTarget = null;
+
+    // Web Speech API state
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    let voiceBaseText = '';
+    let voiceFinalized = '';
+
+    function loadComments() {
+      try {
+        const raw = localStorage.getItem(COMMENTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) comments = parsed;
+        }
+      } catch (_) {}
+    }
+
+    function saveComments() {
+      try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch (_) {}
+    }
+
+    function stopVoice() {
+      isRecording = false;
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (_) {}
+        recognition = null;
+      }
+      if (voiceBtn) {
+        voiceBtn.classList.remove('is-recording');
+        voiceBtn.setAttribute('aria-pressed', 'false');
+      }
+      if (voiceLbl) voiceLbl.textContent = 'Диктовать';
+      if (voiceStatus && voiceStatus.textContent.startsWith('Слушаю')) {
+        voiceStatus.textContent = 'Ctrl+Enter — сохранить';
+      }
+    }
+
+    function toggleVoice() {
+      if (isRecording) {
+        stopVoice();
+        return;
+      }
+      if (!SpeechRec) {
+        if (voiceStatus) voiceStatus.textContent = 'Голос доступен в Chrome / Edge / Safari';
+        showToast('Голосовой ввод не поддерживается в этом браузере', 'amber');
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'ru-RU';
+        rec.continuous = true;
+        rec.interimResults = true;
+        voiceBaseText = textarea.value.trim();
+        voiceFinalized = '';
+        recognition = rec;
+        isRecording = true;
+
+        voiceBtn.classList.add('is-recording');
+        voiceBtn.setAttribute('aria-pressed', 'true');
+        voiceLbl.textContent = 'Остановить';
+        voiceStatus.textContent = 'Слушаю… говорите';
+
+        rec.onresult = event => {
+          let interim = '';
+          let newlyFinal = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const tr = event.results[i][0].transcript;
+            if (event.results[i].isFinal) newlyFinal += tr + ' ';
+            else interim += tr;
+          }
+          if (newlyFinal) voiceFinalized += newlyFinal;
+          const combined = [voiceBaseText, (voiceFinalized + interim).trim()].filter(Boolean).join(' ');
+          textarea.value = combined;
+          textarea.scrollTop = textarea.scrollHeight;
+        };
+
+        rec.onerror = event => {
+          const msg = event.error === 'not-allowed'
+            ? 'Нет доступа к микрофону'
+            : event.error === 'no-speech'
+              ? 'Речь не распознана'
+              : 'Ошибка микрофона';
+          voiceStatus.textContent = msg;
+          stopVoice();
+        };
+
+        rec.onend = () => {
+          if (isRecording) stopVoice();
+        };
+
+        rec.start();
+      } catch (_) {
+        stopVoice();
+        showToast('Не удалось запустить микрофон', 'amber');
+      }
+    }
+
+    function findCommentableTarget(rawEl) {
+      if (!rawEl || rawEl.nodeType !== 1) return null;
+      if (rawEl.closest('.comment-ui') || rawEl.closest('.comment-ui-btn')) return null;
+      const selector = [
+        '[data-comment-label]',
+        '.tense-cell',
+        '.col-header',
+        '.row-header',
+        '.desktop-corner',
+        '.k',
+        '.acc-item',
+        '.island-bar',
+        '#legend',
+        '.page-intro'
+      ].join(',');
+      return rawEl.closest(selector) || rawEl;
+    }
+
+    function buildStableSelector(el) {
+      if (!el) return '';
+      if (el.dataset.cellKey) return `.tense-cell[data-cell-key="${el.dataset.cellKey}"]`;
+      if (el.classList.contains('col-header') && el.dataset.col) return `.col-header[data-col="${el.dataset.col}"]`;
+      if (el.classList.contains('row-header') && el.dataset.row) return `.row-header[data-row="${el.dataset.row}"]`;
+      if (el.classList.contains('k') && el.dataset.k) return `.k[data-k="${el.dataset.k}"]`;
+      if (el.id) return `#${el.id}`;
+      if (el.classList.contains('brand')) return '.brand';
+      if (el.classList.contains('desktop-corner')) return '.desktop-corner';
+      if (el.classList.contains('page-intro')) return '.page-intro';
+      const cls = Array.from(el.classList).slice(0, 2).join('.');
+      return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+    }
+
+    function describeTarget(el) {
+      if (!el) return 'Элемент страницы';
+      if (el.dataset.commentLabel) return el.dataset.commentLabel;
+      if (el.dataset.cellKey) {
+        const [r, c] = el.dataset.cellKey.split(':');
+        return `Карточка: ${ROWS[r]?.title || r} ${COLS[c]?.title || c}`;
+      }
+      if (el.classList.contains('col-header') && el.dataset.col) {
+        return `Аспект: ${COLS[el.dataset.col]?.title || el.dataset.col}`;
+      }
+      if (el.classList.contains('row-header') && el.dataset.row) {
+        return `Время: ${ROWS[el.dataset.row]?.title || el.dataset.row}`;
+      }
+      if (el.classList.contains('k') && el.dataset.k) {
+        const b = el.querySelector('b')?.textContent || el.dataset.k;
+        return `Легенда: ${b}`;
+      }
+      if (el.id === 's-rule') return 'Правило: Где нужна s';
+      if (el.id === 'be-rule') return 'Правило: Где нужен to be';
+      if (el.classList.contains('desktop-corner')) return 'Угол таблицы (Matrix · 12)';
+      if (el.id === 'legend') return 'Панель легенды окончаний';
+      if (el.id === 'island-bar') return 'Шапка сайта';
+      const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 36);
+      return text || el.tagName.toLowerCase();
+    }
+
+    function syncCountsAndPins() {
+      const count = comments.length;
+      if (badgeEl) {
+        badgeEl.textContent = String(count);
+        badgeEl.hidden = count === 0;
+      }
+      if (hudCount) hudCount.textContent = String(count);
+      if (drawerCountTag) drawerCountTag.textContent = String(count);
+      if (btnDrawer) btnDrawer.hidden = count === 0;
+      renderPins();
+      if (!drawerBackdrop.hidden) renderDrawerList();
+    }
+
+    function renderPins() {
+      if (!pinsLayer) return;
+      if (!commentMode || comments.length === 0) {
+        pinsLayer.hidden = true;
+        pinsLayer.innerHTML = '';
+        return;
+      }
+      pinsLayer.hidden = false;
+      const frag = document.createDocumentFragment();
+      comments.forEach((c, idx) => {
+        let el = null;
+        try { el = document.querySelector(c.selector); } catch (_) {}
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'comment-pin comment-ui-btn';
+        pin.textContent = String(idx + 1);
+        pin.title = `${c.targetName}: ${c.text}`;
+        pin.style.left = `${Math.max(14, Math.min(window.innerWidth - 14, rect.right - 8))}px`;
+        pin.style.top = `${Math.max(14, Math.min(window.innerHeight - 14, rect.top + 8))}px`;
+        pin.addEventListener('click', e => {
+          e.stopPropagation();
+          openPopover(el, c, rect.right, rect.top);
+        });
+        frag.appendChild(pin);
+      });
+      pinsLayer.innerHTML = '';
+      pinsLayer.appendChild(frag);
+    }
+
+    function openPopover(el, existingComment = null, clickX = null, clickY = null) {
+      stopVoice();
+      closeHeaderDropdown();
+      hoverBox.hidden = true;
+
+      editingId = existingComment ? existingComment.id : null;
+      const targetName = existingComment ? existingComment.targetName : describeTarget(el);
+      const selector = existingComment ? existingComment.selector : buildStableSelector(el);
+      activeTarget = { el, targetName, selector };
+
+      cpTargetName.textContent = targetName;
+      cpTargetSel.textContent = selector;
+      textarea.value = existingComment ? existingComment.text : '';
+      cpDeleteBtn.hidden = !existingComment;
+      voiceStatus.textContent = 'Ctrl+Enter — сохранить';
+
+      popover.hidden = false;
+      const pw = popover.offsetWidth || 340;
+      const ph = popover.offsetHeight || 230;
+      let left, top;
+      if (window.innerWidth <= 560) {
+        left = Math.max(10, (window.innerWidth - pw) / 2);
+        top = Math.max(66, Math.min(window.innerHeight - ph - 74, (window.innerHeight - ph) / 2));
+      } else {
+        const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, bottom: window.innerHeight / 2 };
+        const baseX = clickX != null ? clickX + 12 : rect.left;
+        const baseY = clickY != null ? clickY + 12 : rect.bottom + 8;
+        left = Math.max(12, Math.min(baseX, window.innerWidth - pw - 12));
+        top = Math.max(12, Math.min(baseY, window.innerHeight - ph - 70));
+      }
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+      textarea.focus();
+    }
+
+    function closePopover() {
+      stopVoice();
+      popover.hidden = true;
+      editingId = null;
+      activeTarget = null;
+    }
+
+    function saveCurrentComment() {
+      stopVoice();
+      const text = textarea.value.trim();
+      if (!text) {
+        textarea.focus();
+        showToast('Введите или надиктуйте текст правки', 'amber');
+        return;
+      }
+      if (editingId) {
+        const item = comments.find(c => c.id === editingId);
+        if (item) item.text = text;
+        showToast('Правка обновлена', 'green');
+      } else if (activeTarget) {
+        comments.push({
+          id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          targetName: activeTarget.targetName,
+          selector: activeTarget.selector,
+          text,
+          viewport: `${window.innerWidth}×${window.innerHeight}`,
+          createdAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        });
+        showToast('Правка сохранена', 'green');
+      }
+      saveComments();
+      closePopover();
+      syncCountsAndPins();
+    }
+
+    function setCommentMode(on) {
+      commentMode = on;
+      document.body.classList.toggle('comment-mode', on);
+      btnMode?.classList.toggle('is-comment-active', on);
+      btnMode?.setAttribute('aria-pressed', String(on));
+      hud.hidden = !on;
+      if (!on) {
+        hoverBox.hidden = true;
+        closePopover();
+      } else {
+        closeHeaderDropdown();
+        showToast('Режим правок включён: нажмите на любой элемент', 'blue');
+      }
+      syncCountsAndPins();
+    }
+
+    function renderDrawerList() {
+      if (!drawerList) return;
+      if (comments.length === 0) {
+        drawerList.innerHTML = '<div class="drawer-empty">Пока нет ни одной правки.<br>Нажмите «Правки» в шапке и кликните по любому элементу на странице.</div>';
+        return;
+      }
+      drawerList.innerHTML = comments.map((c, idx) => `
+        <div class="drawer-item" data-cid="${c.id}">
+          <div class="drawer-item-top">
+            <span class="drawer-item-num">${idx + 1}</span>
+            <span class="drawer-item-target" title="${c.targetName}">${c.targetName}</span>
+          </div>
+          <div class="drawer-item-text"></div>
+          <div class="drawer-item-meta">
+            <span class="drawer-item-time">${c.createdAt || ''} · ${c.viewport || ''}</span>
+            <div class="drawer-item-btns">
+              <button type="button" class="btn btn-xs btn-ghost comment-ui-btn" data-c-act="locate">Найти</button>
+              <button type="button" class="btn btn-xs btn-ghost comment-ui-btn" data-c-act="edit">Изм.</button>
+              <button type="button" class="btn btn-xs btn-ghost comment-ui-btn" data-c-act="del" style="color:var(--danger-text)">Удалить</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      comments.forEach(c => {
+        const textNode = drawerList.querySelector(`.drawer-item[data-cid="${c.id}"] .drawer-item-text`);
+        if (textNode) textNode.textContent = c.text;
+      });
+    }
+
+    function openDrawer() {
+      closePopover();
+      closeHeaderDropdown();
+      renderDrawerList();
+      drawerBackdrop.hidden = false;
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.hidden = true;
+    }
+
+    function copyCommentsToClipboard() {
+      if (comments.length === 0) {
+        showToast('Нет правок для копирования', 'amber');
+        return;
+      }
+      const lines = [
+        `### Правки по сайту (Compentable · ${window.innerWidth}×${window.innerHeight})`,
+        ...comments.map((c, i) => `${i + 1}. **[${c.targetName}]** (\`${c.selector}\`) — ${c.text}`)
+      ];
+      const out = lines.join('\n');
+      const done = () => showToast(`Скопировано ${comments.length} прав. — можно вставить в чат`, 'green');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out).then(done).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = out;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (_) {}
+          ta.remove();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = out;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (_) {}
+        ta.remove();
+      }
+    }
+
+    // Event wiring
+    btnMode?.addEventListener('click', () => setCommentMode(!commentMode));
+    btnDrawer?.addEventListener('click', openDrawer);
+    hudOpenDrawer?.addEventListener('click', openDrawer);
+    hudExit?.addEventListener('click', () => setCommentMode(false));
+
+    cpCloseBtn?.addEventListener('click', closePopover);
+    cpCancelBtn?.addEventListener('click', closePopover);
+    cpSaveBtn?.addEventListener('click', saveCurrentComment);
+    cpDeleteBtn?.addEventListener('click', () => {
+      if (!editingId) return;
+      comments = comments.filter(c => c.id !== editingId);
+      saveComments();
+      closePopover();
+      syncCountsAndPins();
+      showToast('Правка удалена', 'amber');
+    });
+    voiceBtn?.addEventListener('click', toggleVoice);
+    textarea?.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        saveCurrentComment();
+      }
+    });
+
+    drawerCloseBtn?.addEventListener('click', closeDrawer);
+    drawerBackdrop?.addEventListener('click', e => {
+      if (e.target === drawerBackdrop) closeDrawer();
+    });
+    drawerClearBtn?.addEventListener('click', () => {
+      if (comments.length === 0) return;
+      comments = [];
+      saveComments();
+      syncCountsAndPins();
+      showToast('Все правки очищены', 'amber');
+    });
+    drawerCopyBtn?.addEventListener('click', copyCommentsToClipboard);
+
+    drawerList?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-c-act]');
+      if (!btn) return;
+      const itemEl = btn.closest('.drawer-item');
+      const c = comments.find(x => x.id === itemEl?.dataset.cid);
+      if (!c) return;
+      const act = btn.dataset.cAct;
+      if (act === 'del') {
+        comments = comments.filter(x => x.id !== c.id);
+        saveComments();
+        syncCountsAndPins();
+        showToast('Правка удалена', 'amber');
+      } else if (act === 'edit') {
+        closeDrawer();
+        let el = null;
+        try { el = document.querySelector(c.selector); } catch (_) {}
+        openPopover(el, c);
+      } else if (act === 'locate') {
+        closeDrawer();
+        let el = null;
+        try { el = document.querySelector(c.selector); } catch (_) {}
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('comment-flash-ring');
+          setTimeout(() => el.classList.remove('comment-flash-ring'), 1600);
+        } else {
+          showToast('Элемент сейчас скрыт фильтрами', 'amber');
+        }
+      }
+    });
+
+    // Hover highlight in Comment Mode
+    document.addEventListener('pointermove', e => {
+      if (!commentMode || !popover.hidden || !drawerBackdrop.hidden) {
+        hoverBox.hidden = true;
+        return;
+      }
+      const target = findCommentableTarget(e.target);
+      if (!target) {
+        hoverBox.hidden = true;
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      hoverBox.style.left = `${rect.left}px`;
+      hoverBox.style.top = `${rect.top}px`;
+      hoverBox.style.width = `${rect.width}px`;
+      hoverBox.style.height = `${rect.height}px`;
+      hoverLabel.textContent = describeTarget(target);
+      hoverLabel.style.top = rect.top < 32 ? `${rect.height + 4}px` : '-26px';
+      hoverBox.hidden = false;
+    }, { passive: true });
+
+    // Capture-phase click interception in Comment Mode
+    document.addEventListener('click', e => {
+      if (!commentMode) return;
+      if (e.target.closest('.comment-ui') || e.target.closest('.comment-ui-btn')) return;
+      const target = findCommentableTarget(e.target);
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openPopover(target, null, e.clientX, e.clientY);
+    }, true);
+
+    // Reposition pins on scroll / resize
+    let pinRaf = 0;
+    const schedulePins = () => {
+      if (!commentMode || pinRaf) return;
+      pinRaf = requestAnimationFrame(() => {
+        pinRaf = 0;
+        renderPins();
+      });
+    };
+    window.addEventListener('scroll', schedulePins, { passive: true });
+    window.addEventListener('resize', schedulePins, { passive: true });
+
+    // Global keyboard shortcuts (Alt+C & Escape hierarchy)
+    window.addEventListener('keydown', e => {
+      if (e.altKey && (e.key === 'c' || e.key === 'C' || e.key === 'с' || e.key === 'С')) {
+        e.preventDefault();
+        setCommentMode(!commentMode);
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (!popover.hidden) return closePopover();
+        if (!drawerBackdrop.hidden) return closeDrawer();
+        if (openDropdownKey) return closeHeaderDropdown();
+        if (dragCtx) {
+          dragCtx = null;
+          window.removeEventListener('pointermove', onHeaderPointerMove);
+          window.removeEventListener('pointerup', onHeaderPointerUp);
+          window.removeEventListener('pointercancel', onHeaderPointerUp);
+          clearDragVisuals();
+          return;
+        }
+        const modal = document.getElementById('detail-modal');
+        if (modal?.classList.contains('open')) return closeDetailModal();
+        if (commentMode) setCommentMode(false);
+      }
+    });
+
+    loadComments();
+    syncCountsAndPins();
+  }
+
+  /* ==========================================================================
+     12. BOOTSTRAP
      ========================================================================== */
   loadSavedSettings();
   initThemeAndIsland();
@@ -1647,5 +2283,6 @@
   initGridEvents();
   initHorizontalMousePan();
   renderGrid();
-  syncToolbarUI(true);
+  syncToolbarUI();
+  initCommentSystem();
 })();
